@@ -238,7 +238,7 @@ function showProjectListSkeleton() {
 function detectSectionKind(rawText) {
   const heading = rawText.split(/\r\n|\n|\r/).find((line) => line.trim())?.trim() || "";
   if (/^(?:beispiel(?:e)?|example|مثال|أمثلة)\s*[:：]\s*\S/i.test(heading)) return null;
-  const normalized = heading.replace(/^#{1,6}\\s*/, "").replace(/^\\d{1,2}[.)]\\s*/, "").replace(/[:：]\\s*$/, "").toLocaleLowerCase();
+  const normalized = heading.replace(/^#{1,6}\s*/, "").replace(/^\d{1,2}[.)]\s*/, "").replace(/[:：]\s*$/, "").toLocaleLowerCase();
   const sections = [
     { kind: "grammar", pattern: /^(?:grammatik|grammar|grammatische regeln|القواعد|النحو)(?:\b|(?=\s|$))/i },
     { kind: "vocabulary", pattern: /^(?:wortschatz|vokabeln|vocabulary|neue wörter|المفردات|كلمات جديدة)(?:\b|(?=\s|$))/i },
@@ -260,7 +260,7 @@ function isSourceHeading(rawText) {
   const numberedHeading = /^\d{1,2}[.)]\s+\S/.test(cleanHeading) && cleanHeading.length <= 120 && !/[.!?؟]$/.test(cleanHeading);
   const labeledHeading = /^(?:satz\s*\d+(?:\s*[:：-].*)?|teil\s*\d+(?:\s*[:：-].*)?|abschnitt\s*\d+|study\s*days?|progress|speaking practice|lernziel|ziel|zusammenfassung|einleitung|inhalt|wortschatz|vokabeln|grammatik|grammatische regeln|dialoge?|gespräche?|übungen|aufgaben|quiz|fragen|redemittel|beispiele?|übersetzung|ملخص|مقدمة|المحتويات|المفردات|القواعد|الحوارات|الحوار|التمارين|التدريبات|الأسئلة|العبارات|الأمثلة|الترجمة|تدريب المحادثة|التدريب على الكلام|التحدث|المحادثة)(?:\s*[:：-].*|\s*$)/i.test(cleanHeading);
   const titleLike = cleanHeading.length <= 85 && cleanHeading.split(/\s+/).length <= 10
-    && !/[.!?؟،,؛;]$/.test(cleanHeading) && /^[\p{Lu}\p{Script=Arabic}#0-9]/u.test(cleanHeading);
+    && !/[.!?؟،,؛;]$/.test(cleanHeading) && /^[A-ZÄÖÜẞ#0-9]/.test(cleanHeading);
   return /^#{1,6}\s+/.test(firstLine) || detectSectionKind(firstLine) !== null || numberedHeading || labeledHeading
     || (titleLike && /[A-ZÄÖÜẞ]/.test(cleanHeading));
 }
