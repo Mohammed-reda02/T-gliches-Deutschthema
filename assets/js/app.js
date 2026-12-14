@@ -342,6 +342,7 @@ function getContentDirection(text, preferred = "auto") {
 }
 
 function splitSentenceForDisplay(text) {
+
   const value = String(text || "").trim();
   if (!value) return [];
   const separator = /\s+(?:und|aber|oder|denn|weil|dass|obwohl|während|nachdem|bevor|wenn|als|damit|sodass|sondern)\s+|[,;:]/giu;
@@ -359,6 +360,67 @@ function splitSentenceForDisplay(text) {
   if (tail) segments.push({ text: tail, kind: "phrase" });
   return segments.length > 1 ? segments : [];
 }
+function getDisplayLines(text) {
+  return String(text || "").split(/\\r\\n|\\n|\\r/).map((line) => line.trim()).filter(Boolean);
+}
+
+function getVocabularyPair(text) {
+  const match = String(text || "").trim().match(/^(.+?)\\s*(?:→|::|\\s[–—-]\\s|\\t|\\|)\\s*(.+)$/u);
+  return match ? [match[1].trim(), match[2].trim()] : null;
+}
+
+function getDialogueLine(text) {
+  const match = String(text || "").trim().match(/^([\\p{L}][\\p{L}\\s.'’-]{0,28}):\\s*(.+)$/u);
+  return match ? [match[1].trim(), match[2].trim()] : null;
+}
+
+function appendTypedContent(container, block, classPrefix) {
+  const value = String(block.sourceText || "");
+  const lines = getDisplayLines(value);
+  if (["vocabulary-entry", "vocabulary-list"].includes(block.type)) {
+    const pairs = lines.map(getVocabularyPair);
+    if (pairs.length && pairs.every(Boolean)) {
+      const list = document.createElement("div"); list.className = classPrefix + "-vocabulary-list";
+      pairs.forEach(([term, meaning]) => {
+        const row = document.createElement("div"); row.className = classPrefix + "-vocabulary-row";
+        const termNode = document.createElement("strong"); termNode.className = classPrefix + "-vocabulary-term"; termNode.textContent = term; termNode.dir = "auto";
+        const meaningNode = document.createElement("span"); meaningNode.className = classPrefix + "-vocabulary-meaning"; meaningNode.textContent = meaning; meaningNode.dir = "auto";
+        row.append(termNode, meaningNode); list.append(row);
+      });
+      container.append(list); return;
+    }
+  }
+  if (block.type === "dialogue") {
+    const dialogue = document.createElement("div"); dialogue.className = classPrefix + "-dialogue-lines";
+    lines.forEach((line) => {
+      const pair = getDialogueLine(line);
+      const row = document.createElement("div"); row.className = classPrefix + "-dialogue-line";
+      if (pair) {
+        const speaker = document.createElement("strong"); speaker.className = classPrefix + "-dialogue-speaker"; speaker.textContent = pair[0]; speaker.dir = "auto";
+        const speech = document.createElement("span"); speech.className = classPrefix + "-dialogue-speech"; speech.textContent = pair[1]; speech.dir = "auto";
+        row.append(speaker, speech);
+      } else { const speech = document.createElement("span"); speech.textContent = line; speech.dir = "auto"; row.append(speech); }
+      dialogue.append(row);
+    });
+    container.append(dialogue); return;
+  }
+  if (["grammar-list", "phrase-list", "list", "exercise"].includes(block.type)) {
+    const list = document.createElement(block.type === "exercise" ? "ol" : "ul");
+    list.className = classPrefix + "-typed-list";
+    lines.forEach((line) => {
+      const item = document.createElement("li");
+      item.textContent = line.replace(/^(?:[-*•]|\\d+[.)])\\s+/, "");
+      item.dir = "auto"; list.append(item);
+    });
+    container.append(list); return;
+  }
+  const content = document.createElement("div");
+  content.className = classPrefix + "-block-content";
+  content.textContent = value;
+  content.dir = "auto";
+  container.append(content);
+}
+
 function classifySourceBlock(rawText, sectionKind, sourceStart = 0) {
   const lines = rawText.split(/\r\n|\n|\r/).filter((line) => line.trim());
   const firstLine = lines[0]?.trim() || "";
@@ -619,7 +681,8 @@ function renderStructuredContent(blocks, approved = false) {
       table.append(tableHead, tableBody);
       card.append(heading, table);
     } else {
-      card.append(heading, content);
+      appendTypedContent(card, block, "structured");
+      card.prepend(heading);
     }
     structuredBlockList.append(card);
   });
