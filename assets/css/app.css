@@ -14,8 +14,6 @@
   --gold-soft: #FFF3D8;
   --card-hover-shadow: 0 8px 22px rgba(52, 19, 29, .08);
   --theme-transition: background-color .32s ease, color .32s ease, border-color .32s ease, box-shadow .32s ease;
-  --gold-ink: #78551E;
-  --gold-soft: #FFF3D8;
   --page: #FBF9F5;
   --surface: #FFFFFF;
   --surface-soft: #F6E9EB;
@@ -24,9 +22,7 @@
   --muted: #6B5E61;
   --border: #E8DDE0;
   --shadow: 0 14px 38px rgba(52, 19, 29, .07);
-  --card-hover-shadow: 0 8px 22px rgba(52, 19, 29, .08);
   --radius-lg: 20px;
-  --theme-transition: background-color .32s ease, color .32s ease, border-color .32s ease, box-shadow .32s ease;
   --radius-md: 14px;
   font-family: Inter, Cairo, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -230,72 +226,7 @@ button { cursor: pointer; }
 
 
 
-/* Central theme tokens: system preference by default, user choice when selected. */
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --page: #140A0C;
-  --surface: #211318;
-  --surface-soft: #3B2028;
-  --surface-warm: #302027;
-  --text: #F8EDF0;
-  --muted: #C5B2B6;
-  --border: #49333A;
-  --shadow: 0 14px 38px rgba(0, 0, 0, .22);
-  --control-bg: #1B1014;
-  --preview-bg: #1B1014;
-  --preview-text: #F2E7EA;
-  --muted-soft: #B8A5AA;
-  --placeholder: #B8A5AA;
-  --surface-hover: #493039;
-  --gold-ink: #E2B25B;
-  --gold-soft: #3A2D18;
-  --card-hover-shadow: 0 8px 22px rgba(0, 0, 0, .2);
-}
-:root[data-theme="dark"] .intro h1,
-:root[data-theme="dark"] .panel-heading h2,
-:root[data-theme="dark"] .next-step h2,
-:root[data-theme="dark"] .document-preview > h2 { color: #F8EDF0; }
-:root[data-theme="dark"] .eyebrow { color: var(--gold); }
-:root[data-theme="dark"] .document-preview { border-color: var(--border); }
-:root[data-theme="dark"] .button-outline { color: var(--text); background: var(--surface); }
-:root[data-theme="dark"] .button-save { color: var(--text); border-color: var(--border); background: var(--surface-soft); }
-:root[data-theme="dark"] .next-step-icon { color: var(--gold-ink); background: var(--gold-soft); }
-:root[data-theme="dark"] .project-card { background: var(--control-bg); }
-:root[data-theme="dark"] .button-save:hover { background: var(--surface-hover); }
 
-html, body, .topbar, .workspace, .panel, .dashboard, .project-card,
-.title-input, .source-input, .view-switch, .document-preview,
-.document-preview > h2, .preview-content, .next-step, .next-step-icon,
-.button-outline, .button-save, .site-footer, .field-label, .source-footer,
-.preview-note, .preview-hint, .project-meta, .project-empty,
-.storage-note, .save-feedback, .current-project {
-  transition: var(--theme-transition);
-}
-
-/* A1-style circular reveal, originating at the theme control. */
-@supports (view-transition-name: root) {
-  ::view-transition-old(root) { animation: none; z-index: 0; }
-  ::view-transition-new(root) {
-    animation: dss-theme-circle .72s cubic-bezier(.2,.78,.18,1) both;
-    z-index: 1;
-  }
-}
-@keyframes dss-theme-circle {
-  from { clip-path: circle(0px at var(--theme-x, 50vw) var(--theme-y, 50vh)); }
-  to { clip-path: circle(var(--theme-radius, 150vmax) at var(--theme-x, 50vw) var(--theme-y, 50vh)); }
-}
-
-@media print {
-  @page { size: A4; margin: 18mm 16mm; }
-  :root { color-scheme: light; --page:#FFF; --surface:#FFF; --surface-soft:#FFF; --surface-warm:#FFF; --text:#222; --muted:#555; --border:#DDD; --control-bg:#FFF; --preview-bg:#FFF; --preview-text:#222; }
-  body { background: #FFF !important; color: #222 !important; }
-  .topbar, .intro, .source-panel, .preview-heading, .preview-note, .preview-actions, .next-step, .site-footer { display: none !important; }
-  .workspace, .editor-layout, .preview-panel { display: block; width: 100%; margin: 0; padding: 0; border: 0; box-shadow: none; }
-  .document-preview { min-height: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; color: #222 !important; }
-  .document-preview > h2 { color: #4A1521 !important; }
-  .preview-content { color: #222 !important; font-size: 11pt; line-height: 1.7; }
-  .preview-kicker { color: #6B3440 !important; }
-}
 
 
 /* Local project dashboard */
@@ -328,7 +259,7 @@ html, body, .topbar, .workspace, .panel, .dashboard, .project-card,
 
 
 
-@media print { .dashboard { display: none !important; } }
+
 
 
 /* Motion, transitions, and loading skeletons */
@@ -412,6 +343,97 @@ html, body, .topbar, .workspace, .panel, .dashboard, .project-card,
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
 }
+
+/* Central theme tokens: system preference by default, user choice when selected. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #140A0C;
+  --surface: #211318;
+  --surface-soft: #3B2028;
+  --surface-warm: #302027;
+  --text: #F8EDF0;
+  --muted: #C5B2B6;
+  --border: #49333A;
+  --shadow: 0 14px 38px rgba(0, 0, 0, .22);
+  --control-bg: #1B1014;
+  --preview-bg: #1B1014;
+  --preview-text: #F2E7EA;
+  --muted-soft: #B8A5AA;
+  --placeholder: #B8A5AA;
+  --surface-hover: #493039;
+  --gold-ink: #E2B25B;
+  --gold-soft: #3A2D18;
+  --card-hover-shadow: 0 8px 22px rgba(0, 0, 0, .2);
+}
+:root[data-theme="dark"] .intro h1,
+:root[data-theme="dark"] .panel-heading h2,
+:root[data-theme="dark"] .next-step h2,
+:root[data-theme="dark"] .dashboard-heading h2,
+:root[data-theme="dark"] .document-preview > h2 { color: #F8EDF0; }
+:root[data-theme="dark"] .eyebrow { color: var(--gold); }
+:root[data-theme="dark"] .document-preview { border-color: var(--border); }
+:root[data-theme="dark"] .button-outline { color: var(--text); background: var(--surface); }
+:root[data-theme="dark"] .button-save { color: var(--text); border-color: var(--border); background: var(--surface-soft); }
+:root[data-theme="dark"] .next-step-icon { color: var(--gold-ink); background: var(--gold-soft); }
+:root[data-theme="dark"] .project-card { background: var(--control-bg); }
+:root[data-theme="dark"] .dashboard-heading h2 { color: var(--text); }
+:root[data-theme="dark"] .button-outline:hover { color: var(--text); background: var(--surface-hover); }
+:root[data-theme="dark"] .button-quiet:hover { color: #FFF; background: rgba(255,255,255,.12); }
+:root[data-theme="dark"] .button-save:hover { color: var(--text); border-color: var(--gold); background: var(--surface-hover); }
+
+html, body, .topbar, .workspace, .panel, .dashboard, .project-card,
+.title-input, .source-input, .view-switch, .document-preview,
+.document-preview > h2, .preview-content, .next-step, .next-step-icon,
+.intro h1, .dashboard-heading h2, .button-save, .button-outline,
+.button-outline, .button-save, .site-footer, .field-label, .source-footer,
+.preview-note, .preview-hint, .project-meta, .project-empty,
+.storage-note, .save-feedback, .current-project {
+  transition: var(--theme-transition);
+}
+
+/* A1-style circular reveal, originating at the theme control. */
+@supports (view-transition-name: root) {
+  ::view-transition-old(root) { animation: none; z-index: 0; }
+  ::view-transition-new(root) {
+    animation: dss-theme-circle .72s cubic-bezier(.2,.78,.18,1) both;
+    z-index: 1;
+  }
+}
+@keyframes dss-theme-circle {
+  from { clip-path: circle(0px at var(--theme-x, 50vw) var(--theme-y, 50vh)); }
+  to { clip-path: circle(var(--theme-radius, 150vmax) at var(--theme-x, 50vw) var(--theme-y, 50vh)); }
+}
+
+
 @media print {
+  @page { size: A4; margin: 18mm 16mm; }
+  :root,
+  :root[data-theme="dark"] {
+    color-scheme: light !important;
+    --page: #FFF;
+    --surface: #FFF;
+    --surface-soft: #FFF;
+    --surface-warm: #FFF;
+    --text: #222;
+    --muted: #555;
+    --border: #DDD;
+    --control-bg: #FFF;
+    --preview-bg: #FFF;
+    --preview-text: #222;
+  }
+  body { background: #FFF !important; color: #222 !important; }
+  .topbar, .intro, .source-panel, .preview-heading, .preview-note,
+  .preview-actions, .next-step, .site-footer, .dashboard,
   .theme-toggle, .theme-system-button { display: none !important; }
+  .workspace, .editor-layout, .preview-panel {
+    display: block; width: 100%; margin: 0; padding: 0;
+    border: 0; box-shadow: none;
+  }
+  .document-preview {
+    min-height: 0; padding: 0; border: 0; border-radius: 0;
+    box-shadow: none; color: #222 !important; background: #FFF !important;
+  }
+  .document-preview > h2 { color: #4A1521 !important; }
+  .preview-content { color: #222 !important; font-size: 11pt; line-height: 1.7; }
+  .preview-kicker { color: #6B3440 !important; }
 }
