@@ -41,7 +41,7 @@ const categoryLabels = {
 
 function createPage(title, details, number) {
   const page = document.createElement("article");
-  page.className = "paper";
+  page.className = "paper is-current";
   const header = document.createElement("header");
   header.className = "paper-header";
   const kicker = document.createElement("p");
