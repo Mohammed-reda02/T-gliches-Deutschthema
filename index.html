@@ -76,7 +76,7 @@
 
         <p class="current-project" id="currentProjectLabel">مشروع جديد · لم يتم الحفظ بعد</p>
         <label class="field-label" for="documentTitle">عنوان الدرس</label>
-        <input id="documentTitle" class="title-input" type="text" value="Kapitel 1 – Hallo und guten Tag" autocomplete="off">
+        <input id="documentTitle" class="title-input" type="text" placeholder="هيتحدد تلقائيًا من عنوان النص" autocomplete="off">
 
         <label class="field-label" for="sourceText">النص</label>
         <textarea id="sourceText" class="source-input" spellcheck="false" placeholder="الصق محتوى الدرس هنا...&#10;&#10;يمكنك كتابة الألماني والعربي والإنجليزي معًا. النص الأصلي سيظل محفوظًا كما أدخلته."></textarea>
@@ -114,7 +114,8 @@
         </section>
         <article class="document-preview preview-continuous" id="documentPreview">
           <p class="preview-kicker">DEUTSCH STUDY STUDIO</p>
-          <h2 id="previewTitle">Kapitel 1 – Hallo und guten Tag</h2>
+          <h2 id="previewTitle">عنوان الدرس</h2>
+          <p class="preview-meta" id="previewMeta" hidden></p>
           <div class="preview-content" id="previewContent">
             <p class="empty-state">المعاينة هتظهر هنا بمجرد ما تضيف محتوى الدرس.</p>
           </div>
