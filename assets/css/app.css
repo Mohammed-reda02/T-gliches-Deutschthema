@@ -405,6 +405,18 @@ html, body, .topbar, .workspace, .panel, .dashboard, .project-card,
 }
 
 
+
+/* Preserve existing interaction motion while adding theme color transitions. */
+.project-card { transition: transform .2s ease, var(--theme-transition); }
+.document-preview {
+  transition: opacity .2s ease, transform .2s ease, box-shadow .2s ease, var(--theme-transition);
+}
+.title-input, .source-input {
+  transition: border-color .18s ease, box-shadow .18s ease, var(--theme-transition);
+}
+.button-save, .button-outline {
+  transition: transform .18s ease, var(--theme-transition);
+}
 @media print {
   @page { size: A4; margin: 18mm 16mm; }
   :root,
