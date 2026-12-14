@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "Deutsch Study Studio",
+  "short_name": "Deutsch Studio",
+  "description": "Organize, review, and print German learning material.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#FBF9F5",
+  "theme_color": "#4A1521",
+  "icons": [
+    {
+      "src": "./assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
