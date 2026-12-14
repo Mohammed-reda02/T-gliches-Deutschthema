@@ -312,6 +312,7 @@ async function openSavedProject(id) {
   try {
     const project = await getProject(id);
     if (!project) {
+      renderPreview();
       storageStatus.textContent = "المشروع ده مش موجود في التخزين المحلي.";
       await renderProjectList();
       return;
