@@ -8,6 +8,7 @@ A local-first German learning material organizer and PDF study studio.
 - PWA manifest and service worker for installability and app-shell caching.
 - Paste lesson text or open a local `.txt` / `.md` file.
 - Automatically extract the lesson title and available day, level, chapter, and topic metadata from a recognizable first line (for example: `اليوم رقم 2 | Kapitel 1 (A1+ | Kapitel 1: Hallo und guten Tag) | موضوع الدرس: ...`). The original first line remains untouched in the source.
+- Build a structured preview automatically as text is pasted, recognizing common section headings, numbered sections, grammar, vocabulary, dialogues, examples, and exercises. The proposed structure must be approved before it is saved as structured content.
 - Continuous reading preview and a preliminary page-preview mode.
 - Explicit **Save PDF** action; it opens the browser print dialog only when clicked.
 - Arabic RTL and German/English LTR support.
