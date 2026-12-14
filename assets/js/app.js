@@ -260,9 +260,9 @@ function isSourceHeading(rawText, sectionKind = null) {
   const cleanHeading = firstLine.replace(/^#{1,6}\s*/, "").replace(/\*\*/g, "").trim();
   if (sectionKind === "sentence-analysis" && /^(?:الجملة(?:\s+الألمانية)?|النص الألماني|الترجمة|ترجمة الجملة|المعنى|التحليل|تحليل الجملة|شرح الجملة|تقسيم الجملة|تركيب الجملة|الكلمات|شرح الكلمات|المفردات|القاعدة|القواعد|ملاحظة|تنبيه|Originalsatz|Ausgangssatz|Übersetzung|Bedeutung|Analyse|Erklärung|Satzbau|Aufbau|Wortschatz|Wort für Wort|Grammatik|Regel|Hinweis|Merke)\s*[:：]/i.test(cleanHeading)) return false;
   if (sectionKind === "sentence-analysis") {
-    if (/^satz\\s*\\d+\\b/i.test(cleanHeading)) return true;
-    if (/^(?:الجملة(?:\\s+الألمانية)?|النص الألماني|الترجمة|ترجمة الجملة|المعنى|التحليل|تحليل الجملة|شرح الجملة|تقسيم الجملة|تركيب الجملة|الكلمات|شرح الكلمات|المفردات|القاعدة|القواعد|ملاحظة|تنبيه|Originalsatz|Ausgangssatz|Übersetzung|Bedeutung|Analyse|Erklärung|Satzbau|Aufbau|Wortschatz|Wort für Wort|Grammatik|Regel|Hinweis|Merke)\\s*[:：]/i.test(cleanHeading)) return false;
-    return /^#{1,6}\\s+/.test(firstLine);
+    if (/^satz\s*\d+\b/i.test(cleanHeading)) return true;
+    if (/^(?:الجملة(?:\s+الألمانية)?|النص الألماني|الترجمة|ترجمة الجملة|المعنى|التحليل|تحليل الجملة|شرح الجملة|تقسيم الجملة|تركيب الجملة|الكلمات|شرح الكلمات|المفردات|القاعدة|القواعد|ملاحظة|تنبيه|Originalsatz|Ausgangssatz|Übersetzung|Bedeutung|Analyse|Erklärung|Satzbau|Aufbau|Wortschatz|Wort für Wort|Grammatik|Regel|Hinweis|Merke)\s*[:：]/i.test(cleanHeading)) return false;
+    return /^#{1,6}\s+/.test(firstLine);
   }
     const numberedListEntry = ["vocabulary", "phrases"].includes(sectionKind) && /(?:\s[–—-]\s|→|\||\t)/.test(cleanHeading);
   const numberedHeading = /^\d{1,2}[.)]\s+\S/.test(cleanHeading) && cleanHeading.length <= 120 && !/[.!?؟]$/.test(cleanHeading) && !numberedListEntry;
