@@ -506,7 +506,7 @@ function parseLessonHeader(source) {
   const header = source.split(/\r\n|\n|\r/).find((line) => line.trim())?.trim() || "";
   if (!header || !/(?:اليوم\s*رقم|Day\s*\d)/i.test(header)) return null;
   const dayMatch = header.match(/اليوم\s*رقم\s*(\d+)|\bDay\s*(\d+)\b/i);
-  const levelMatch = header.match(/\b(A1\+?|A2\+?|B1\+?|B2|C1|C2)\b/i);
+  const levelMatch = header.match(/\b(A1\+?|A2\+?|B1\+?|B2|C1|C2)(?=\s|[|)]|$)/i);
   const chapterMatch = header.match(/\b(Kapitel|Lektion)\s*(\d+)\b/i);
   const lessonMatch = header.match(/\b(?:Kapitel|Lektion)\s*\d+\s*[:：]\s*([^)|]+?)(?=\s*[)|]|$)/i);
   const topicMatch = header.match(/موضوع\s*الدرس\s*[:：]\s*(.+)$/i);
