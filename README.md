@@ -8,8 +8,8 @@ A local-first German learning material organizer and PDF study studio.
 - PWA manifest and service worker for installability and app-shell caching.
 - Paste lesson text or open a local `.txt` / `.md` file.
 - Automatically extract the lesson title and available day, level, chapter, and topic metadata from a recognizable first line (for example: `اليوم رقم 2 | Kapitel 1 (A1+ | Kapitel 1: Hallo und guten Tag) | موضوع الدرس: ...`). The original first line remains untouched in the source.
-- Build a structured preview automatically as text is pasted, recognizing common section headings, numbered sections, grammar, vocabulary, dialogues, examples, and exercises. The proposed structure must be approved before it is saved as structured content.
-- Continuous reading preview and a preliminary page-preview mode.
+- Analyze the pasted source only when the user starts organization. The organizer scans line-by-line, recognizes explicit and numbered headings, classifies grammar, vocabulary, dialogues, examples, exercises, and tables, and displays progress while processing larger lessons. The original source remains untouched.
+- A separate document-preview page that opens from the editor, paginates content into A4 sheets, shows one page at a time with previous/next navigation, and prints the complete document.
 - Explicit **Save PDF** action; it opens the browser print dialog only when clicked.
 - Arabic RTL and German/English LTR support.
 - Local projects dashboard: create, save, reopen, and delete projects.
@@ -39,8 +39,8 @@ Projects are stored in the browser's IndexedDB. They are not uploaded to GitHub,
 
 ## Current limitations
 
-- The page preview is preliminary; true automatic A4 pagination is not implemented.
-- Semantic recognition is heuristic and deliberately conservative; ambiguous blocks remain ordinary text. It does not use an AI service or rewrite source text.
+- A4 pagination is based on rendered block height; very large tables or unusually long single blocks may still need manual layout refinement.
+- Semantic recognition is local and heuristic (no external AI service); ambiguous blocks remain ordinary text and the user can review the proposed structure before approval. It never rewrites source text.
 - Full source-to-layout integrity validation and visual layout editing are not implemented.
 - Visual layout editing is not implemented.
 - JSON backup export/import is not implemented.
