@@ -80,6 +80,23 @@
 
         <label class="field-label" for="sourceText">النص</label>
         <textarea id="sourceText" class="source-input" spellcheck="false" placeholder="الصق محتوى الدرس هنا...&#10;&#10;يمكنك كتابة الألماني والعربي والإنجليزي معًا. النص الأصلي سيظل محفوظًا كما أدخلته."></textarea>
+        <div class="content-engine-toolbar" role="group" aria-label="أدوات تنظيم المحتوى">
+          <button class="button button-primary" id="organizeContent" type="button">ابدأ تنظيم المحتوى</button>
+          <button class="button button-outline" id="openPreview" type="button" disabled>عرض المعاينة</button>
+          <button class="button button-save" id="acceptStructure" type="button" hidden disabled>اعتماد التنظيم</button>
+        </div>
+        <div class="organization-progress" aria-live="polite">
+          <progress id="organizationProgress" max="100" value="0" hidden></progress>
+          <p id="organizationStatus" role="status">الصق محتوى الدرس ثم ابدأ تنظيمه.</p>
+        </div>
+        <section class="structured-panel" id="structuredPanel" aria-live="polite" hidden>
+          <div class="structured-panel-heading">
+            <h3>نتيجة تنظيم المحتوى</h3>
+            <p>راجع العناوين والأقسام المقترحة. النص الأصلي لا يتم تعديله.</p>
+          </div>
+          <div class="structured-block-list" id="structuredBlockList"></div>
+          <p class="structured-status" id="structuredStatus" role="status"></p>
+        </section>
         <div class="source-footer">
           <span id="characterCount">0 حرف</span>
           <span>المحتوى لا يُعاد صياغته</span>
@@ -87,7 +104,7 @@
         <p class="save-feedback" id="saveFeedback" role="status" aria-live="polite"></p>
       </section>
 
-      <section class="panel preview-panel">
+      <section class="panel preview-panel" hidden>
         <div class="panel-heading preview-heading">
           <div>
             <p class="eyebrow">02 · PREVIEW</p>
@@ -100,18 +117,6 @@
         </div>
 
         <div class="preview-note" id="previewModeNote">عرض متصل للقراءة بدون فواصل صفحات.</div>
-        <div class="content-engine-toolbar" role="group" aria-label="أدوات تنظيم المحتوى">
-          <button class="button button-outline" id="organizeContent" type="button">اقتراح تنظيم المحتوى</button>
-          <button class="button button-primary" id="acceptStructure" type="button" hidden disabled>اعتماد التنظيم</button>
-        </div>
-        <section class="structured-panel" id="structuredPanel" aria-live="polite" hidden>
-          <div class="structured-panel-heading">
-            <h3>التنظيم المقترح</h3>
-            <p>تقسيم بنيوي للنص كما هو؛ لم تتم إعادة صياغة أي جزء.</p>
-          </div>
-          <div class="structured-block-list" id="structuredBlockList"></div>
-          <p class="structured-status" id="structuredStatus" role="status"></p>
-        </section>
         <article class="document-preview preview-continuous" id="documentPreview">
           <p class="preview-kicker">DEUTSCH STUDY STUDIO</p>
           <h2 id="previewTitle">عنوان الدرس</h2>
