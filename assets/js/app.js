@@ -234,15 +234,15 @@ function detectSectionKind(rawText) {
   const heading = rawText.split(/\r\n|\n|\r/).find((line) => line.trim())?.trim() || "";
   const normalized = heading.replace(/^#{1,6}\s*/, "").replace(/[:：]\s*$/, "").toLocaleLowerCase();
   const sections = [
-    { kind: "grammar", pattern: /^(?:grammatik|grammar|grammatische regeln|القواعد|النحو)(?:\b|$)/i },
-    { kind: "vocabulary", pattern: /^(?:wortschatz|vokabeln|vocabulary|neue wörter|المفردات|كلمات جديدة)(?:\b|$)/i },
-    { kind: "dialogue", pattern: /^(?:dialog(?:e)?|gespräch(?:e)?|conversation(?:s)?|حوارات|حوار|محادثة)(?:\b|$)/i },
-    { kind: "exercises", pattern: /^(?:übungen|aufgaben|exercise(?:s)?|quiz|fragen|تمارين|تدريبات|أسئلة)(?:\b|$)/i },
-    { kind: "phrases", pattern: /^(?:redemittel|ausdrücke|useful phrases|عبارات|تعبيرات)(?:\b|$)/i },
-    { kind: "examples", pattern: /^(?:beispiele?|examples|أمثلة)(?:\b|$)/i },
-    { kind: "translation", pattern: /^(?:übersetzung|translation|ترجمة)(?:\b|$)/i },
-    { kind: "topics", pattern: /^(?:themen?|topics?|موضوع|موضوعات)(?:\b|$)/i },
-    { kind: "lesson", pattern: /^(?:kapitel|lektion|teil|abschnitt|unit|lesson)(?:\b|$)/i }
+    { kind: "grammar", pattern: /^(?:grammatik|grammar|grammatische regeln|القواعد|النحو)(?:\b|(?=\s|$))/i },
+    { kind: "vocabulary", pattern: /^(?:wortschatz|vokabeln|vocabulary|neue wörter|المفردات|كلمات جديدة)(?:\b|(?=\s|$))/i },
+    { kind: "dialogue", pattern: /^(?:dialog(?:e)?|gespräch(?:e)?|conversation(?:s)?|حوارات|حوار|محادثة)(?:\b|(?=\s|$))/i },
+    { kind: "exercises", pattern: /^(?:übungen|aufgaben|exercise(?:s)?|quiz|fragen|تمارين|تدريبات|أسئلة)(?:\b|(?=\s|$))/i },
+    { kind: "phrases", pattern: /^(?:redemittel|ausdrücke|useful phrases|عبارات|تعبيرات)(?:\b|(?=\s|$))/i },
+    { kind: "examples", pattern: /^(?:beispiele?|examples|أمثلة)(?:\b|(?=\s|$))/i },
+    { kind: "translation", pattern: /^(?:übersetzung|translation|ترجمة)(?:\b|(?=\s|$))/i },
+    { kind: "topics", pattern: /^(?:themen?|topics?|موضوع|موضوعات)(?:\b|(?=\s|$))/i },
+    { kind: "lesson", pattern: /^(?:kapitel|lektion|teil|abschnitt|unit|lesson)(?:\b|(?=\s|$))/i }
   ];
   return sections.find((section) => section.pattern.test(normalized))?.kind || null;
 }
