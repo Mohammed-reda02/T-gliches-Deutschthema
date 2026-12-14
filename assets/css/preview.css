@@ -99,3 +99,7 @@
 .paper-typed-list { display: grid; gap: 1.5mm; margin: 0; padding-inline-start: 6mm; color: #292326; font-size: 10pt; line-height: 1.7; }
 .paper-typed-list li { padding-inline-start: 1mm; }
 @media (max-width: 760px) { .paper-vocabulary-row { grid-template-columns: 1fr; gap: 1mm; } .paper-dialogue-line { grid-template-columns: 1fr; gap: 1mm; } }
+
+.paper-example-callout { padding: 2.5mm 3mm; border-inline-start: 3px solid #B78B53; border-radius: 1.5mm; background: #FBF6E9; }
+.paper-grammar-content { display: grid; gap: 1.5mm; color: #292326; font-size: 10pt; line-height: 1.75; }
+.paper-grammar-content p { margin: 0; }
