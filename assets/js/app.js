@@ -287,13 +287,13 @@ function getDelimitedRows(rawText) {
 
 function extractSentenceAnalysisParts(rawText, sourceStart) {
   const labels = [
-    { type: "sentence", label: "الجملة الألمانية", pattern: /^(?:الجملة(?:\s+الألمانية)?|النص الألماني|Originalsatz|Ausgangssatz)(?:\s*[:：]\s*|$)/i },
-    { type: "translation", label: "الترجمة", pattern: /^(?:الترجمة|ترجمة الجملة|المعنى|Übersetzung|Bedeutung)(?:\s*[:：]\s*|$)/i },
-    { type: "analysis", label: "التحليل", pattern: /^(?:التحليل|تحليل الجملة|شرح الجملة|Analyse|Erklärung)(?:\s*[:：]\s*|$)/i },
-    { type: "structure", label: "تركيب الجملة", pattern: /^(?:تقسيم الجملة|تركيب الجملة|Satzbau|Aufbau)(?:\s*[:：]\s*|$)/i },
-    { type: "vocabulary", label: "شرح الكلمات", pattern: /^(?:الكلمات|شرح الكلمات|المفردات|Wortschatz|Wort für Wort)(?:\s*[:：]\s*|$)/i },
-    { type: "grammar", label: "القاعدة", pattern: /^(?:القاعدة|القواعد|Grammatik|Regel)(?:\s*[:：]\s*|$)/i },
-    { type: "note", label: "ملاحظة", pattern: /^(?:ملاحظة|تنبيه|Hinweis|Merke)(?:\s*[:：]\s*|$)/i }
+    { type: "sentence", label: "الجملة الألمانية", pattern: /^\s*(?:[-*•]\s*)?(?:الجملة(?:\s+الألمانية)?|النص الألماني|Originalsatz|Ausgangssatz)(?:\s*[:：]\s*|$)/i },
+    { type: "translation", label: "الترجمة", pattern: /^\s*(?:[-*•]\s*)?(?:الترجمة|ترجمة الجملة|المعنى|Übersetzung|Bedeutung)(?:\s*[:：]\s*|$)/i },
+    { type: "analysis", label: "التحليل", pattern: /^\s*(?:[-*•]\s*)?(?:التحليل|تحليل الجملة|شرح الجملة|Analyse|Erklärung)(?:\s*[:：]\s*|$)/i },
+    { type: "structure", label: "تركيب الجملة", pattern: /^\s*(?:[-*•]\s*)?(?:تقسيم الجملة|تركيب الجملة|Satzbau|Aufbau)(?:\s*[:：]\s*|$)/i },
+    { type: "vocabulary", label: "شرح الكلمات", pattern: /^\s*(?:[-*•]\s*)?(?:الكلمات|شرح الكلمات|المفردات|Wichtige Wörter(?: und Ausdrücke)?|Wortschatz|Wort für Wort)(?:\s*[:：]\s*|$)/i },
+    { type: "grammar", label: "القاعدة", pattern: /^\s*(?:[-*•]\s*)?(?:القاعدة|القواعد|Grammatik|Regel)(?:\s*[:：]\s*|$)/i },
+    { type: "note", label: "ملاحظة", pattern: /^\s*(?:[-*•]\s*)?(?:ملاحظة|تنبيه|Hinweis|Merke)(?:\s*[:：]\s*|$)/i }
   ];
   const lines = [];
   let cursor = 0;
