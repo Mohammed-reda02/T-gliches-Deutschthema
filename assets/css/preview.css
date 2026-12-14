@@ -86,3 +86,16 @@
 .paper-sentence-segment[dir="ltr"] { direction: ltr; text-align: left; unicode-bidi: isolate; }
 .paper-sentence-segment-connector { border-color: #B78B53; background: #FFF3D8; font-weight: 800; }
 .paper-table th, .paper-table td { unicode-bidi: plaintext; }
+
+/* Typed presentation for vocabulary, dialogue, grammar and exercises */
+.paper-vocabulary-list, .paper-dialogue-lines { display: grid; gap: 2mm; }
+.paper-vocabulary-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: 3mm; padding: 2mm 2.5mm; border: 1px solid #E9E0E2; border-radius: 1.5mm; }
+.paper-vocabulary-term { color: #4A1521; font-weight: 800; }
+.paper-vocabulary-term[dir="ltr"], .paper-vocabulary-meaning[dir="ltr"] { direction: ltr; text-align: left; unicode-bidi: isolate; }
+.paper-vocabulary-term[dir="rtl"], .paper-vocabulary-meaning[dir="rtl"] { direction: rtl; text-align: right; unicode-bidi: isolate; }
+.paper-dialogue-line { display: grid; grid-template-columns: minmax(20mm,.32fr) minmax(0,1fr); gap: 3mm; padding: 2mm 0; border-bottom: 1px solid #E9E0E2; }
+.paper-dialogue-line:last-child { border-bottom: 0; }
+.paper-dialogue-speaker { color: #4A1521; font-weight: 800; }
+.paper-typed-list { display: grid; gap: 1.5mm; margin: 0; padding-inline-start: 6mm; color: #292326; font-size: 10pt; line-height: 1.7; }
+.paper-typed-list li { padding-inline-start: 1mm; }
+@media (max-width: 760px) { .paper-vocabulary-row { grid-template-columns: 1fr; gap: 1mm; } .paper-dialogue-line { grid-template-columns: 1fr; gap: 1mm; } }
