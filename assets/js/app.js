@@ -401,9 +401,9 @@ async function buildStructuredContent(source, onProgress = () => {}) {
     } else if (isSourceHeading(line.text, activeSection)) {
       flushPending();
       const sectionKind = detectSectionKind(line.text);
-      const headingKind = sectionKind || (/^satz\\s*\\d+/i.test(trimmed) ? "examples" : null);
+      const headingKind = sectionKind || (/^satz\s*\d+/i.test(trimmed) ? "examples" : null);
       if (headingKind) activeSection = headingKind;
-      else if (/^\\d{1,2}[.)]/.test(trimmed)) activeSection = null;
+      else if (/^\d{1,2}[.)]/.test(trimmed)) activeSection = null;
       addBlock("heading", line.start, line.contentEnd, line.text, headingKind || activeSection, { confidence: "explicit" });
       if (line.end > line.contentEnd) addBlock("separator", line.contentEnd, line.end, source.slice(line.contentEnd, line.end));
     } else {
