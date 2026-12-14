@@ -237,12 +237,12 @@ function detectSectionKind(rawText) {
   const sections = [
     { kind: "grammar", pattern: /^(?:grammatik|grammar|grammatische regeln|القواعد|النحو)(?:\b|(?=\s|$))/i },
     { kind: "vocabulary", pattern: /^(?:wortschatz|vokabeln|vocabulary|neue wörter|المفردات|كلمات جديدة)(?:\b|(?=\s|$))/i },
-    { kind: "dialogue", pattern: /^(?:dialog(?:e)?|gespräch(?:e)?|conversation(?:s)?|حوارات|حوار|محادثة)(?:\b|(?=\s|$))/i },
-    { kind: "exercises", pattern: /^(?:übungen|aufgaben|exercise(?:s)?|quiz|fragen|تمارين|تدريبات|أسئلة)(?:\b|(?=\s|$))/i },
-    { kind: "phrases", pattern: /^(?:redemittel|ausdrücke|useful phrases|عبارات|تعبيرات)(?:\b|(?=\s|$))/i },
-    { kind: "examples", pattern: /^(?:beispiele?|examples|أمثلة)(?:\b|(?=\s|$))/i },
-    { kind: "translation", pattern: /^(?:übersetzung|translation|ترجمة)(?:\b|(?=\s|$))/i },
-    { kind: "topics", pattern: /^(?:themen?|topics?|موضوع|موضوعات)(?:\b|(?=\s|$))/i },
+    { kind: "dialogue", pattern: /^(?:dialog(?:e)?|gespräch(?:e)?|conversation(?:s)?|الحوارات|حوارات|الحوار|حوار|المحادثة|محادثة)(?:\b|(?=\s|$))/i },
+    { kind: "exercises", pattern: /^(?:übungen|aufgaben|exercise(?:s)?|quiz|fragen|التمارين|تمارين|التدريبات|تدريبات|الأسئلة|أسئلة)(?:\b|(?=\s|$))/i },
+    { kind: "phrases", pattern: /^(?:redemittel|ausdrücke|useful phrases|العبارات|عبارات|التعبيرات|تعبيرات)(?:\b|(?=\s|$))/i },
+    { kind: "examples", pattern: /^(?:beispiele?|examples|الأمثلة|أمثلة)(?:\b|(?=\s|$))/i },
+    { kind: "translation", pattern: /^(?:übersetzung|translation|الترجمة|ترجمة)(?:\b|(?=\s|$))/i },
+    { kind: "topics", pattern: /^(?:themen?|topics?|الموضوعات|موضوعات|الموضوع|موضوع)(?:\b|(?=\s|$))/i },
     { kind: "lesson", pattern: /^(?:kapitel|lektion|teil|abschnitt|unit|lesson)(?:\b|(?=\s|$))/i }
   ];
   return sections.find((section) => section.pattern.test(normalized))?.kind || null;
