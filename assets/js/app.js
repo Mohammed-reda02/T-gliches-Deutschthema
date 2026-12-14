@@ -123,7 +123,48 @@ function confirmDiscardChanges() {
   return window.confirm("فيه تغييرات لسه ما اتحفظتش. تحب تكمل من غير حفظها؟");
 }
 
+function showPreviewSkeleton() {
+  documentPreview.classList.add("is-loading");
+  previewContent.setAttribute("aria-busy", "true");
+  previewContent.replaceChildren();
+
+  const skeleton = document.createDocumentFragment();
+  for (let index = 0; index < 5; index += 1) {
+    const line = document.createElement("span");
+    line.className = `skeleton-line preview-skeleton-line preview-skeleton-line-${index + 1}`;
+    line.setAttribute("aria-hidden", "true");
+    skeleton.append(line);
+  }
+  previewContent.append(skeleton);
+}
+
+function animateEditorEntry() {
+  const editor = document.querySelector(".editor-layout");
+  editor.classList.remove("is-entering");
+  void editor.offsetWidth;
+  editor.classList.add("is-entering");
+  editor.addEventListener("animationend", () => editor.classList.remove("is-entering"), { once: true });
+}
+
+function showProjectListSkeleton() {
+  projectList.setAttribute("aria-busy", "true");
+  projectList.replaceChildren();
+  for (let index = 0; index < 2; index += 1) {
+    const card = document.createElement("div");
+    card.className = "skeleton-card";
+    card.setAttribute("aria-hidden", "true");
+    for (const lineClass of ["skeleton-line-title", "skeleton-line-short", "skeleton-line-actions"]) {
+      const line = document.createElement("span");
+      line.className = `skeleton-line ${lineClass}`;
+      card.append(line);
+    }
+    projectList.append(card);
+  }
+}
+
 function renderPreview() {
+  documentPreview.classList.remove("is-loading");
+  previewContent.removeAttribute("aria-busy");
   const title = titleInput.value.trim() || "Untitled lesson";
   previewTitle.textContent = title;
   previewContent.textContent = sourceInput.value;
@@ -193,6 +234,7 @@ function createProjectCard(project) {
 
 async function renderProjectList() {
   const projects = await getAllProjects();
+  projectList.setAttribute("aria-busy", "false");
   projects.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   projectList.replaceChildren();
 
@@ -266,6 +308,7 @@ async function saveCurrentProject() {
 async function openSavedProject(id) {
   if (!confirmDiscardChanges()) return;
 
+  showPreviewSkeleton();
   try {
     const project = await getProject(id);
     if (!project) {
@@ -281,9 +324,11 @@ async function openSavedProject(id) {
     updateCurrentProjectLabel(project);
     saveFeedback.textContent = "";
     renderPreview();
+    animateEditorEntry();
     window.scrollTo({ top: document.querySelector(".editor-layout").offsetTop - 18, behavior: "smooth" });
   } catch (error) {
     console.error("Project open failed:", error);
+    renderPreview();
     storageStatus.textContent = "تعذر فتح المشروع من التخزين المحلي.";
   }
 }
@@ -298,6 +343,7 @@ function startNewProject() {
   updateCurrentProjectLabel(null);
   saveFeedback.textContent = "مشروع جديد. احفظه بعد إضافة المحتوى.";
   renderPreview();
+  animateEditorEntry();
   titleInput.focus();
   window.scrollTo({ top: document.querySelector(".editor-layout").offsetTop - 18, behavior: "smooth" });
 }
@@ -421,6 +467,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 
 async function initializeApp() {
   renderPreview();
+  showProjectListSkeleton();
 
   try {
     await openDatabase();
