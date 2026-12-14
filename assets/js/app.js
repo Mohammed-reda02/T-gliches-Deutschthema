@@ -418,6 +418,19 @@ function appendTypedContent(container, block, classPrefix) {
   content.className = classPrefix + "-block-content";
   content.textContent = value;
   content.dir = "auto";
+  if (block.type === "example") {
+    const example = document.createElement("aside");
+    example.className = classPrefix + "-example-callout";
+    example.append(content); container.append(example); return;
+  }
+  if (block.type === "grammar-rule") {
+    const rule = document.createElement("div");
+    rule.className = classPrefix + "-grammar-content";
+    getDisplayLines(value).forEach((line) => {
+      const paragraph = document.createElement("p"); paragraph.textContent = line; paragraph.dir = "auto"; rule.append(paragraph);
+    });
+    container.append(rule); return;
+  }
   container.append(content);
 }
 
