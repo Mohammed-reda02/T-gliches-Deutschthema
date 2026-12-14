@@ -11,11 +11,12 @@ A local-first German learning material organizer and PDF study studio.
 - Explicit **Save PDF** action; it opens the browser print dialog only when clicked.
 - Arabic RTL and German/English LTR support.
 - Local projects dashboard: create, save, reopen, and delete projects.
-- Lightweight interface transitions and skeleton loading placeholders for project and preview loading.\n- Light and dark themes with system preference by default, manual override, and a circular reveal transition inspired by the A1 app.
+- Lightweight interface transitions and skeleton loading placeholders for project and preview loading.
+- Light and dark themes with system preference by default, manual override, and a circular reveal transition inspired by the A1 app.
 - Motion respects the system-level reduced-motion preference, including the theme reveal.
 - Project data is stored in IndexedDB on the current browser/device.
 - Original text is stored as `originalContent`, separately from structured content and optional enhancements.
-- Phase 2 foundation: a local, deterministic structure proposal that segments source text into blocks and records exact source offsets.
+- Phase 2: local, deterministic recognition proposals for lesson headings, grammar, vocabulary, dialogues, exercises, examples, useful phrases, and delimited tables. Each block retains exact source offsets and original text.
 - Users explicitly approve a proposed structure before it becomes part of the project's `structuredContent`; source text is never rewritten by this organizer.
 
 ## Run locally
@@ -37,7 +38,7 @@ Projects are stored in the browser's IndexedDB. They are not uploaded to GitHub,
 ## Current limitations
 
 - The page preview is preliminary; true automatic A4 pagination is not implemented.
-- Automatic semantic recognition of lesson-specific sections (grammar, vocabulary, dialogues, exercises, etc.) is not implemented; current organization is a source-preserving structural proposal based on paragraph boundaries and simple line patterns.
+- Semantic recognition is heuristic and deliberately conservative; ambiguous blocks remain ordinary text. It does not use an AI service or rewrite source text.
 - Full source-to-layout integrity validation and visual layout editing are not implemented.
 - Visual layout editing is not implemented.
 - JSON backup export/import is not implemented.
