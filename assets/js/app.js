@@ -11,14 +11,128 @@ const openTextFile = document.querySelector("#openTextFile");
 const savePdfButton = document.querySelector("#savePdf");
 const connectionStatus = document.querySelector("#connectionStatus");
 const installButton = document.querySelector("#installApp");
+const projectList = document.querySelector("#projectList");
+const storageStatus = document.querySelector("#storageStatus");
+const saveProjectButton = document.querySelector("#saveProject");
+const saveFeedback = document.querySelector("#saveFeedback");
+const currentProjectLabel = document.querySelector("#currentProjectLabel");
+const newProjectButton = document.querySelector("#newProject");
+
+const DATABASE_NAME = "deutsch-study-studio";
+const DATABASE_VERSION = 1;
+const PROJECT_STORE = "projects";
+
+let database = null;
+let currentProjectId = null;
+let hasUnsavedChanges = false;
+let installPrompt = null;
+
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) {
+      reject(new Error("IndexedDB is not available in this browser."));
+      return;
+    }
+
+    const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
+
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(PROJECT_STORE)) {
+        const store = db.createObjectStore(PROJECT_STORE, { keyPath: "id" });
+        store.createIndex("updatedAt", "updatedAt", { unique: false });
+      }
+    };
+
+    request.onsuccess = () => {
+      database = request.result;
+      database.onversionchange = () => database.close();
+      resolve(database);
+    };
+
+    request.onerror = () => reject(request.error || new Error("Could not open local storage."));
+    request.onblocked = () => reject(new Error("Close other Deutsch Study Studio tabs and try again."));
+  });
+}
+
+function runProjectTransaction(mode, operation) {
+  return new Promise((resolve, reject) => {
+    if (!database) {
+      reject(new Error("Local project storage is not ready."));
+      return;
+    }
+
+    const transaction = database.transaction(PROJECT_STORE, mode);
+    const store = transaction.objectStore(PROJECT_STORE);
+    let result;
+
+    try {
+      result = operation(store);
+    } catch (error) {
+      reject(error);
+      return;
+    }
+
+    transaction.oncomplete = () => resolve(result?.result);
+    transaction.onerror = () => reject(transaction.error || new Error("Local project operation failed."));
+    transaction.onabort = () => reject(transaction.error || new Error("Local project operation was cancelled."));
+  });
+}
+
+function getAllProjects() {
+  return runProjectTransaction("readonly", (store) => store.getAll());
+}
+
+function getProject(id) {
+  return runProjectTransaction("readonly", (store) => store.get(id));
+}
+
+function putProject(project) {
+  return runProjectTransaction("readwrite", (store) => store.put(project));
+}
+
+function removeProject(id) {
+  return runProjectTransaction("readwrite", (store) => store.delete(id));
+}
+
+function createId() {
+  if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+  return `project-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function formatDate(timestamp) {
+  if (!timestamp) return "غير معروف";
+  return new Intl.DateTimeFormat("ar-EG", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  }).format(new Date(timestamp));
+}
+
+function markDirty() {
+  hasUnsavedChanges = true;
+  if (currentProjectId) {
+    currentProjectLabel.textContent = "تعديلات غير محفوظة على المشروع الحالي";
+  } else {
+    currentProjectLabel.textContent = "مشروع جديد · لم يتم الحفظ بعد";
+  }
+  saveFeedback.textContent = "فيه تغييرات لسه ما اتحفظتش.";
+}
+
+function confirmDiscardChanges() {
+  if (!hasUnsavedChanges) return true;
+  return window.confirm("فيه تغييرات لسه ما اتحفظتش. تحب تكمل من غير حفظها؟");
+}
 
 function renderPreview() {
   const title = titleInput.value.trim() || "Untitled lesson";
   previewTitle.textContent = title;
   previewContent.textContent = sourceInput.value;
 
-  if (!sourceInput.value.trim()) {
-    previewContent.innerHTML = '<p class="empty-state">المعاينة هتظهر هنا بمجرد ما تضيف محتوى الدرس.</p>';
+  if (!sourceInput.value) {
+    const emptyMessage = document.createElement("p");
+    emptyMessage.className = "empty-state";
+    emptyMessage.textContent = "المعاينة هتظهر هنا بمجرد ما تضيف محتوى الدرس.";
+    previewContent.replaceChildren(emptyMessage);
   }
 
   characterCount.textContent = `${sourceInput.value.length.toLocaleString("ar-EG")} حرف`;
@@ -37,18 +151,221 @@ function setPreviewMode(mode) {
     : "عرض متصل للقراءة بدون فواصل صفحات.";
 }
 
-titleInput.addEventListener("input", renderPreview);
-sourceInput.addEventListener("input", renderPreview);
+function createProjectCard(project) {
+  const card = document.createElement("article");
+  card.className = "project-card";
+
+  const title = document.createElement("h3");
+  title.textContent = project.title || "مشروع بدون عنوان";
+
+  const meta = document.createElement("div");
+  meta.className = "project-meta";
+
+  const updated = document.createElement("span");
+  updated.textContent = `آخر تعديل: ${formatDate(project.updatedAt)}`;
+
+  const characters = document.createElement("span");
+  characters.textContent = `${(project.originalContent || "").length.toLocaleString("ar-EG")} حرف`;
+
+  meta.append(updated, characters);
+
+  const actions = document.createElement("div");
+  actions.className = "project-actions";
+
+  const openButton = document.createElement("button");
+  openButton.className = "button button-outline";
+  openButton.type = "button";
+  openButton.dataset.action = "open";
+  openButton.dataset.projectId = project.id;
+  openButton.textContent = "فتح المشروع";
+
+  const deleteButton = document.createElement("button");
+  deleteButton.className = "button button-outline";
+  deleteButton.type = "button";
+  deleteButton.dataset.action = "delete";
+  deleteButton.dataset.projectId = project.id;
+  deleteButton.textContent = "حذف";
+
+  actions.append(openButton, deleteButton);
+  card.append(title, meta, actions);
+  return card;
+}
+
+async function renderProjectList() {
+  const projects = await getAllProjects();
+  projects.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  projectList.replaceChildren();
+
+  if (!projects.length) {
+    const empty = document.createElement("p");
+    empty.className = "project-empty";
+    empty.textContent = "لسه مفيش مشاريع محفوظة. اضغط «مشروع جديد» وابدأ أول درس.";
+    projectList.append(empty);
+    return;
+  }
+
+  projects.forEach((project) => projectList.append(createProjectCard(project)));
+}
+
+function updateCurrentProjectLabel(project) {
+  currentProjectLabel.textContent = project
+    ? `المشروع الحالي: ${project.title || "مشروع بدون عنوان"}`
+    : "مشروع جديد · لم يتم الحفظ بعد";
+}
+
+async function saveCurrentProject() {
+  if (!database) {
+    saveFeedback.textContent = "التخزين المحلي مش جاهز؛ أعد تحميل الصفحة وحاول تاني.";
+    return;
+  }
+
+  saveProjectButton.disabled = true;
+  saveFeedback.textContent = "جاري حفظ المشروع على الجهاز...";
+
+  const now = Date.now();
+  const project = {
+    id: currentProjectId || createId(),
+    title: titleInput.value.trim() || "مشروع بدون عنوان",
+    originalContent: sourceInput.value,
+    structuredContent: [],
+    enhancements: [],
+    designSettings: {},
+    pageSettings: {},
+    createdAt: now,
+    updatedAt: now,
+    schemaVersion: 1
+  };
+
+  try {
+    if (currentProjectId) {
+      const previous = await getProject(currentProjectId);
+      if (previous) {
+        project.createdAt = previous.createdAt;
+        project.structuredContent = previous.structuredContent || [];
+        project.enhancements = previous.enhancements || [];
+        project.designSettings = previous.designSettings || {};
+        project.pageSettings = previous.pageSettings || {};
+      }
+    }
+
+    await putProject(project);
+    currentProjectId = project.id;
+    hasUnsavedChanges = false;
+    updateCurrentProjectLabel(project);
+    saveFeedback.textContent = "اتحفظ المشروع على الجهاز بنجاح.";
+    storageStatus.textContent = "التخزين المحلي جاهز · بياناتك محفوظة في هذا المتصفح.";
+    await renderProjectList();
+  } catch (error) {
+    console.error("Project save failed:", error);
+    saveFeedback.textContent = "محصلش حفظ. تأكد من مساحة التخزين المتاحة وجرب تاني.";
+  } finally {
+    saveProjectButton.disabled = false;
+  }
+}
+
+async function openSavedProject(id) {
+  if (!confirmDiscardChanges()) return;
+
+  try {
+    const project = await getProject(id);
+    if (!project) {
+      storageStatus.textContent = "المشروع ده مش موجود في التخزين المحلي.";
+      await renderProjectList();
+      return;
+    }
+
+    currentProjectId = project.id;
+    titleInput.value = project.title || "";
+    sourceInput.value = project.originalContent ?? "";
+    hasUnsavedChanges = false;
+    updateCurrentProjectLabel(project);
+    saveFeedback.textContent = "";
+    renderPreview();
+    window.scrollTo({ top: document.querySelector(".editor-layout").offsetTop - 18, behavior: "smooth" });
+  } catch (error) {
+    console.error("Project open failed:", error);
+    storageStatus.textContent = "تعذر فتح المشروع من التخزين المحلي.";
+  }
+}
+
+function startNewProject() {
+  if (!confirmDiscardChanges()) return;
+
+  currentProjectId = null;
+  titleInput.value = "";
+  sourceInput.value = "";
+  hasUnsavedChanges = false;
+  updateCurrentProjectLabel(null);
+  saveFeedback.textContent = "مشروع جديد. احفظه بعد إضافة المحتوى.";
+  renderPreview();
+  titleInput.focus();
+  window.scrollTo({ top: document.querySelector(".editor-layout").offsetTop - 18, behavior: "smooth" });
+}
+
+async function deleteSavedProject(id) {
+  const project = await getProject(id);
+  if (!project) return;
+
+  const confirmed = window.confirm(`متأكد إنك عايز تحذف «${project.title || "مشروع بدون عنوان"}»؟ الحذف نهائي من هذا الجهاز.`);
+  if (!confirmed) return;
+
+  try {
+    await removeProject(id);
+    if (currentProjectId === id) {
+      currentProjectId = null;
+      hasUnsavedChanges = false;
+      titleInput.value = "";
+      sourceInput.value = "";
+      updateCurrentProjectLabel(null);
+      saveFeedback.textContent = "اتحذف المشروع الحالي.";
+      renderPreview();
+    }
+    await renderProjectList();
+    storageStatus.textContent = "تم حذف المشروع من هذا الجهاز.";
+  } catch (error) {
+    console.error("Project deletion failed:", error);
+    storageStatus.textContent = "تعذر حذف المشروع. حاول مرة تانية.";
+  }
+}
+
+titleInput.addEventListener("input", () => {
+  renderPreview();
+  markDirty();
+});
+sourceInput.addEventListener("input", () => {
+  renderPreview();
+  markDirty();
+});
 continuousButton.addEventListener("click", () => setPreviewMode("continuous"));
 pagesButton.addEventListener("click", () => setPreviewMode("pages"));
+saveProjectButton.addEventListener("click", saveCurrentProject);
+newProjectButton.addEventListener("click", startNewProject);
+
+projectList.addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+
+  const { action, projectId } = button.dataset;
+  if (action === "open") await openSavedProject(projectId);
+  if (action === "delete") await deleteSavedProject(projectId);
+});
 
 openTextFile.addEventListener("change", async (event) => {
   const [file] = event.target.files || [];
   if (!file) return;
 
+  if (!confirmDiscardChanges()) {
+    openTextFile.value = "";
+    return;
+  }
+
   try {
     sourceInput.value = await file.text();
     titleInput.value = file.name.replace(/\.(txt|md|text)$/i, "");
+    currentProjectId = null;
+    hasUnsavedChanges = true;
+    updateCurrentProjectLabel(null);
+    saveFeedback.textContent = "الملف اتفتح. احفظه كمشروع جديد للاحتفاظ بيه.";
     renderPreview();
   } catch {
     previewModeNote.textContent = "تعذر فتح الملف. جرّب ملف TXT أو Markdown بترميز UTF-8.";
@@ -70,7 +387,6 @@ window.addEventListener("offline", () => {
 });
 connectionStatus.textContent = navigator.onLine ? "متصل" : "بدون إنترنت";
 
-let installPrompt = null;
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
   installPrompt = event;
@@ -89,6 +405,12 @@ window.addEventListener("appinstalled", () => {
   installButton.hidden = true;
 });
 
+window.addEventListener("beforeunload", (event) => {
+  if (!hasUnsavedChanges) return;
+  event.preventDefault();
+  event.returnValue = "";
+});
+
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch((error) => {
@@ -97,4 +419,23 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   });
 }
 
-renderPreview();
+async function initializeApp() {
+  renderPreview();
+
+  try {
+    await openDatabase();
+    storageStatus.textContent = "التخزين المحلي جاهز · المشاريع بتتحفظ على هذا الجهاز والمتصفح فقط.";
+    await renderProjectList();
+  } catch (error) {
+    console.error("Local database initialization failed:", error);
+    storageStatus.textContent = "التخزين المحلي غير متاح في هذا المتصفح أو السياق الحالي. افتح الموقع عبر HTTPS أو localhost.";
+    projectList.replaceChildren();
+    const message = document.createElement("p");
+    message.className = "project-empty";
+    message.textContent = "مش قادرين نوصل للتخزين المحلي حاليًا.";
+    projectList.append(message);
+    saveProjectButton.disabled = true;
+  }
+}
+
+initializeApp();
