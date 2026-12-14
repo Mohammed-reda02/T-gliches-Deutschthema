@@ -532,6 +532,7 @@ function renderStructuredContent(blocks, approved = false) {
     card.className = `structured-block structured-block-${block.type}`;
     const heading = document.createElement("div");
     heading.className = "structured-block-meta";
+    heading.dir = "auto";
     const kind = document.createElement("span");
     kind.textContent = labels[block.type] || "نص";
     const category = document.createElement("span");
@@ -542,6 +543,7 @@ function renderStructuredContent(blocks, approved = false) {
     const content = document.createElement("pre");
     content.className = "structured-block-source";
     content.textContent = block.sourceText;
+    content.dir = "auto";
 
     if (block.sentenceUnitTitle) {
       const sentenceUnit = document.createElement("span");
@@ -595,6 +597,7 @@ function renderStructuredContent(blocks, approved = false) {
       block.tableRows[0].forEach((cellText) => {
         const cell = document.createElement("th");
         cell.textContent = cellText;
+        cell.dir = "auto";
         headerRow.append(cell);
       });
       tableHead.append(headerRow);
@@ -603,6 +606,7 @@ function renderStructuredContent(blocks, approved = false) {
         row.forEach((cellText) => {
           const cell = document.createElement("td");
           cell.textContent = cellText;
+          cell.dir = "auto";
           tableRow.append(cell);
         });
         tableBody.append(tableRow);
