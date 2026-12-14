@@ -230,14 +230,69 @@ function showProjectListSkeleton() {
 }
 
 
-function classifySourceBlock(rawText) {
-  const meaningfulLine = rawText.split(/\r\n|\n|\r/).find((line) => line.trim()) || "";
-  const trimmed = meaningfulLine.trim();
-  if (!trimmed) return "separator";
-  if (/^#{1,6}\s+/.test(trimmed) || /^(?:Kapitel|Lektion|Teil|Abschnitt|Grammatik|Wortschatz|Redemittel|Übungen|Aufgaben|Dialoge|Themen)\b/i.test(trimmed) || (/^[^.!?؟]{2,65}$/.test(trimmed) && trimmed === trimmed.toLocaleUpperCase("de-DE"))) return "heading";
-  if (/^(?:[-*•]|\d+[.)])\s+/.test(trimmed)) return "list";
-  if (rawText.includes("|") && rawText.split(/\r\n|\n|\r/).filter((line) => line.includes("|")).length > 1) return "table";
-  return "paragraph";
+function detectSectionKind(rawText) {
+  const heading = rawText.split(/\r\n|\n|\r/).find((line) => line.trim())?.trim() || "";
+  const normalized = heading.replace(/^#{1,6}\s*/, "").replace(/[:：]\s*$/, "").toLocaleLowerCase();
+  const sections = [
+    { kind: "grammar", pattern: /^(?:grammatik|grammar|grammatische regeln|القواعد|النحو)\b/i },
+    { kind: "vocabulary", pattern: /^(?:wortschatz|vokabeln|vocabulary|neue wörter|المفردات|كلمات جديدة)\b/i },
+    { kind: "dialogue", pattern: /^(?:dialog(?:e)?|gespräch(?:e)?|conversation(?:s)?|حوارات|حوار|محادثة)\b/i },
+    { kind: "exercises", pattern: /^(?:übungen|aufgaben|exercise(?:s)?|quiz|fragen|تمارين|تدريبات|أسئلة)\b/i },
+    { kind: "phrases", pattern: /^(?:redemittel|ausdrücke|useful phrases|عبارات|تعبيرات)\b/i },
+    { kind: "examples", pattern: /^(?:beispiele?|examples|أمثلة)\b/i },
+    { kind: "translation", pattern: /^(?:übersetzung|translation|ترجمة)\b/i },
+    { kind: "topics", pattern: /^(?:themen?|topics?|موضوع|موضوعات)\b/i },
+    { kind: "lesson", pattern: /^(?:kapitel|lektion|teil|abschnitt|unit|lesson)\b/i }
+  ];
+  return sections.find((section) => section.pattern.test(normalized))?.kind || null;
+}
+
+function isSourceHeading(rawText) {
+  const firstLine = rawText.split(/\r\n|\n|\r/).find((line) => line.trim())?.trim() || "";
+  if (!firstLine) return false;
+  return /^#{1,6}\s+/.test(firstLine)
+    || detectSectionKind(firstLine) !== null
+    || (/^[^.!?؟]{2,65}$/.test(firstLine) && firstLine === firstLine.toLocaleUpperCase("de-DE"));
+}
+
+function getDelimitedRows(rawText) {
+  const lines = rawText.split(/\r\n|\n|\r/).filter((line) => line.trim());
+  if (lines.length < 2) return null;
+  const delimiter = lines.every((line) => line.includes("|")) ? "|" : lines.every((line) => line.includes("\t")) ? "\t" : null;
+  if (!delimiter) return null;
+  const rows = lines
+    .map((line) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split(delimiter).map((cell) => cell.trim()))
+    .filter((row) => row.some(Boolean));
+  if (rows.length < 2 || rows.some((row) => row.length !== rows[0].length)) return null;
+  return rows;
+}
+
+function classifySourceBlock(rawText, sectionKind) {
+  const lines = rawText.split(/\r\n|\n|\r/).filter((line) => line.trim());
+  const firstLine = lines[0]?.trim() || "";
+  if (!firstLine) return { type: "paragraph", confidence: "low", tableRows: null };
+  if (isSourceHeading(rawText)) return { type: "heading", confidence: "explicit", tableRows: null };
+
+  const tableRows = getDelimitedRows(rawText);
+  if (tableRows) return { type: sectionKind === "vocabulary" ? "vocabulary-table" : "table", confidence: "explicit", tableRows };
+
+  const listPattern = /^(?:[-*•]|\d+[.)])\s+/;
+  const isList = lines.length > 1 && lines.every((line) => listPattern.test(line.trim()));
+  const dialogueLines = lines.filter((line) => /^[\p{L}][\p{L}\s.'’-]{0,24}:\s+\S/u.test(line.trim()));
+  const dialogueLike = dialogueLines.length >= 2 && dialogueLines.length / lines.length >= 0.6;
+  const exerciseLike = /^(?:frage|aufgabe|ergänze|verbinde|wähle|ordne|schreibe|beantworte|kreuze an|was\b|wer\b|wo\b|wie\b|warum\b|wann\b|welche?\b|markiere|أجب|اختر|أكمل|صل|رتب|السؤال|ما\b|من\b|أين\b|كيف\b)/i.test(firstLine)
+    || (lines.filter((line) => /[?؟]\s*$/.test(line.trim())).length >= 2 && sectionKind === "exercises");
+  const exampleLike = /^(?:beispiel(?:e)?|z\.\s*b\.|zum beispiel|example|e\.g\.|مثال|مثال على|أمثلة)\b/i.test(firstLine);
+  const bilingualEntry = lines.length >= 2 && lines.every((line) => /(?:\s[–—-]\s|::|→|\t|\|)/.test(line.trim()));
+
+  if (dialogueLike || sectionKind === "dialogue") return { type: "dialogue", confidence: dialogueLike ? "likely" : "section", tableRows: null };
+  if (exerciseLike || sectionKind === "exercises") return { type: "exercise", confidence: exerciseLike ? "likely" : "section", tableRows: null };
+  if (exampleLike || sectionKind === "examples") return { type: "example", confidence: exampleLike ? "explicit" : "section", tableRows: null };
+  if (sectionKind === "grammar") return { type: isList ? "grammar-list" : "grammar-rule", confidence: "section", tableRows: null };
+  if (sectionKind === "vocabulary") return { type: isList || bilingualEntry ? "vocabulary-list" : "vocabulary-entry", confidence: "section", tableRows: null };
+  if (sectionKind === "phrases") return { type: "phrase-list", confidence: "section", tableRows: null };
+  if (isList) return { type: "list", confidence: "explicit", tableRows: null };
+  return { type: "paragraph", confidence: "low", tableRows: null };
 }
 
 function buildStructuredContent(source) {
@@ -245,18 +300,47 @@ function buildStructuredContent(source) {
   const separatorPattern = /(?:\r\n|\n|\r){2,}/g;
   let cursor = 0;
   let match;
+  let activeSection = null;
   while ((match = separatorPattern.exec(source)) !== null) {
     if (match.index > cursor) {
       const rawText = source.slice(cursor, match.index);
-      blocks.push({ id: `block-${cursor}`, type: classifySourceBlock(rawText), sourceStart: cursor, sourceEnd: match.index, sourceText: rawText, approved: false });
+      const sectionKind = detectSectionKind(rawText);
+      const classification = classifySourceBlock(rawText, activeSection);
+      if (classification.type === "heading") activeSection = sectionKind;
+      blocks.push({
+        id: \`block-\${cursor}\`,
+        type: classification.type,
+        category: sectionKind || activeSection || "general",
+        sectionKind: sectionKind || activeSection || "general",
+        confidence: classification.confidence,
+        tableRows: classification.tableRows,
+        sourceStart: cursor,
+        sourceEnd: match.index,
+        sourceText: rawText,
+        approved: false
+      });
     }
     const separatorEnd = match.index + match[0].length;
-    blocks.push({ id: `block-${match.index}`, type: "separator", sourceStart: match.index, sourceEnd: separatorEnd, sourceText: match[0], approved: false });
+    blocks.push({ id: \`block-\${match.index}\`, type: "separator", sourceStart: match.index, sourceEnd: separatorEnd, sourceText: match[0], approved: false });
     cursor = separatorEnd;
   }
   if (cursor < source.length) {
     const rawText = source.slice(cursor);
-    blocks.push({ id: `block-${cursor}`, type: classifySourceBlock(rawText), sourceStart: cursor, sourceEnd: source.length, sourceText: rawText, approved: false });
+    const sectionKind = detectSectionKind(rawText);
+    const classification = classifySourceBlock(rawText, activeSection);
+    if (classification.type === "heading") activeSection = sectionKind;
+    blocks.push({
+      id: \`block-\${cursor}\`,
+      type: classification.type,
+      category: sectionKind || activeSection || "general",
+      sectionKind: sectionKind || activeSection || "general",
+      confidence: classification.confidence,
+      tableRows: classification.tableRows,
+      sourceStart: cursor,
+      sourceEnd: source.length,
+      sourceText: rawText,
+      approved: false
+    });
   }
   return blocks;
 }
@@ -264,28 +348,64 @@ function buildStructuredContent(source) {
 function renderStructuredContent(blocks, approved = false) {
   structuredBlockList.replaceChildren();
   const visibleBlocks = blocks.filter((block) => block.type !== "separator");
+  const labels = {
+    heading: "عنوان قسم", paragraph: "نص عادي", list: "قائمة", table: "جدول",
+    "vocabulary-table": "جدول مفردات", "vocabulary-list": "قائمة مفردات", "vocabulary-entry": "مفردات",
+    "grammar-rule": "شرح قاعدة", "grammar-list": "نقاط القاعدة", dialogue: "حوار",
+    exercise: "تمرين / سؤال", example: "مثال", "phrase-list": "عبارات وتعبيرات"
+  };
+  const categoryLabels = {
+    grammar: "القواعد", vocabulary: "المفردات", dialogue: "الحوارات", exercises: "التمارين",
+    phrases: "عبارات التواصل", examples: "الأمثلة", translation: "الترجمة",
+    topics: "الموضوع", lesson: "الدرس", general: "عام"
+  };
   visibleBlocks.forEach((block) => {
     const card = document.createElement("article");
-    card.className = `structured-block structured-block-${block.type}`;
+    card.className = \`structured-block structured-block-\${block.type}\`;
     const heading = document.createElement("div");
     heading.className = "structured-block-meta";
     const kind = document.createElement("span");
-    const labels = { heading: "عنوان", paragraph: "فقرة", list: "قائمة", table: "جدول محتمل" };
     kind.textContent = labels[block.type] || "نص";
-    const range = document.createElement("span");
-    range.textContent = `المصدر: ${block.sourceStart}–${block.sourceEnd}`;
-    heading.append(kind, range);
+    const category = document.createElement("span");
+    category.textContent = categoryLabels[block.category] || categoryLabels.general;
+    heading.append(kind, category);
     const content = document.createElement("pre");
     content.className = "structured-block-source";
     content.textContent = block.sourceText;
-    card.append(heading, content);
+
+    if (Array.isArray(block.tableRows) && block.tableRows.length) {
+      const table = document.createElement("table");
+      table.className = "structured-source-table";
+      const tableHead = document.createElement("thead");
+      const tableBody = document.createElement("tbody");
+      const headerRow = document.createElement("tr");
+      block.tableRows[0].forEach((cellText) => {
+        const cell = document.createElement("th");
+        cell.textContent = cellText;
+        headerRow.append(cell);
+      });
+      tableHead.append(headerRow);
+      block.tableRows.slice(1).forEach((row) => {
+        const tableRow = document.createElement("tr");
+        row.forEach((cellText) => {
+          const cell = document.createElement("td");
+          cell.textContent = cellText;
+          tableRow.append(cell);
+        });
+        tableBody.append(tableRow);
+      });
+      table.append(tableHead, tableBody);
+      card.append(heading, table);
+    } else {
+      card.append(heading, content);
+    }
     structuredBlockList.append(card);
   });
   structuredPanel.hidden = visibleBlocks.length === 0;
   acceptStructureButton.hidden = approved || visibleBlocks.length === 0;
   acceptStructureButton.disabled = approved || visibleBlocks.length === 0;
-  if (approved) structuredStatus.textContent = `تم اعتماد ${visibleBlocks.length} أجزاء تنظيمية. النص الأصلي محفوظ دون تغيير.`;
-  else if (visibleBlocks.length) structuredStatus.textContent = `تم اقتراح ${visibleBlocks.length} أجزاء. راجعها ثم اضغط «اعتماد التنظيم» لحفظها ضمن المشروع.`;
+  if (approved) structuredStatus.textContent = \`تم اعتماد \${visibleBlocks.length} أجزاء تنظيمية. النص الأصلي محفوظ دون تغيير.\`;
+  else if (visibleBlocks.length) structuredStatus.textContent = \`تم اقتراح \${visibleBlocks.length} أجزاء. راجع نوع كل جزء وطريقة عرضه ثم اضغط «اعتماد التنظيم».\`;
   else structuredStatus.textContent = "أضف نصًا أولًا حتى نقدر نقترح تنظيمه.";
 }
 
