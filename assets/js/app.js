@@ -248,15 +248,15 @@ function buildStructuredContent(source) {
   while ((match = separatorPattern.exec(source)) !== null) {
     if (match.index > cursor) {
       const rawText = source.slice(cursor, match.index);
-      blocks.push({ id: \`block-\${cursor}\`, type: classifySourceBlock(rawText), sourceStart: cursor, sourceEnd: match.index, sourceText: rawText, approved: false });
+      blocks.push({ id: `block-${cursor}`, type: classifySourceBlock(rawText), sourceStart: cursor, sourceEnd: match.index, sourceText: rawText, approved: false });
     }
     const separatorEnd = match.index + match[0].length;
-    blocks.push({ id: \`block-\${match.index}\`, type: "separator", sourceStart: match.index, sourceEnd: separatorEnd, sourceText: match[0], approved: false });
+    blocks.push({ id: `block-${match.index}`, type: "separator", sourceStart: match.index, sourceEnd: separatorEnd, sourceText: match[0], approved: false });
     cursor = separatorEnd;
   }
   if (cursor < source.length) {
     const rawText = source.slice(cursor);
-    blocks.push({ id: \`block-\${cursor}\`, type: classifySourceBlock(rawText), sourceStart: cursor, sourceEnd: source.length, sourceText: rawText, approved: false });
+    blocks.push({ id: `block-${cursor}`, type: classifySourceBlock(rawText), sourceStart: cursor, sourceEnd: source.length, sourceText: rawText, approved: false });
   }
   return blocks;
 }
@@ -266,14 +266,14 @@ function renderStructuredContent(blocks, approved = false) {
   const visibleBlocks = blocks.filter((block) => block.type !== "separator");
   visibleBlocks.forEach((block) => {
     const card = document.createElement("article");
-    card.className = \`structured-block structured-block-\${block.type}\`;
+    card.className = `structured-block structured-block-${block.type}`;
     const heading = document.createElement("div");
     heading.className = "structured-block-meta";
     const kind = document.createElement("span");
     const labels = { heading: "عنوان", paragraph: "فقرة", list: "قائمة", table: "جدول محتمل" };
     kind.textContent = labels[block.type] || "نص";
     const range = document.createElement("span");
-    range.textContent = \`المصدر: \${block.sourceStart}–\${block.sourceEnd}\`;
+    range.textContent = `المصدر: ${block.sourceStart}–${block.sourceEnd}`;
     heading.append(kind, range);
     const content = document.createElement("pre");
     content.className = "structured-block-source";
@@ -284,8 +284,8 @@ function renderStructuredContent(blocks, approved = false) {
   structuredPanel.hidden = visibleBlocks.length === 0;
   acceptStructureButton.hidden = approved || visibleBlocks.length === 0;
   acceptStructureButton.disabled = approved || visibleBlocks.length === 0;
-  if (approved) structuredStatus.textContent = \`تم اعتماد \${visibleBlocks.length} أجزاء تنظيمية. النص الأصلي محفوظ دون تغيير.\`;
-  else if (visibleBlocks.length) structuredStatus.textContent = \`تم اقتراح \${visibleBlocks.length} أجزاء. راجعها ثم اضغط «اعتماد التنظيم» لحفظها ضمن المشروع.\`;
+  if (approved) structuredStatus.textContent = `تم اعتماد ${visibleBlocks.length} أجزاء تنظيمية. النص الأصلي محفوظ دون تغيير.`;
+  else if (visibleBlocks.length) structuredStatus.textContent = `تم اقتراح ${visibleBlocks.length} أجزاء. راجعها ثم اضغط «اعتماد التنظيم» لحفظها ضمن المشروع.`;
   else structuredStatus.textContent = "أضف نصًا أولًا حتى نقدر نقترح تنظيمه.";
 }
 
@@ -419,7 +419,7 @@ async function saveCurrentProject() {
       const previous = await getProject(currentProjectId);
       if (previous) {
         project.createdAt = previous.createdAt;
-        project.structuredContent = previous.structuredContent || [];
+        project.structuredContent = currentStructuredContent;
         project.enhancements = previous.enhancements || [];
         project.designSettings = previous.designSettings || {};
         project.pageSettings = previous.pageSettings || {};
