@@ -282,3 +282,88 @@ button { cursor: pointer; }
 }
 
 @media print { .dashboard { display: none !important; } }
+
+
+/* Motion, transitions, and loading skeletons */
+.editor-layout > .panel,
+.dashboard,
+.next-step {
+  transition: border-color .22s ease, box-shadow .22s ease, background-color .22s ease;
+}
+
+.project-card {
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.project-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand-soft);
+  box-shadow: 0 8px 22px rgba(52, 19, 29, .08);
+}
+
+.view-button {
+  transition: color .2s ease, background-color .2s ease, transform .2s ease;
+}
+.document-preview {
+  transition: opacity .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.document-preview.is-loading {
+  opacity: .72;
+  transform: translateY(3px);
+}
+
+.editor-layout.is-entering {
+  animation: editor-enter .34s cubic-bezier(.2, .7, .2, 1) both;
+}
+@keyframes editor-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.skeleton-card {
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.skeleton-line {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--surface-warm) 25%, var(--surface-soft) 50%, var(--surface-warm) 75%);
+  background-size: 220% 100%;
+  animation: skeleton-shimmer 1.35s ease-in-out infinite;
+}
+.skeleton-line-title { width: 58%; height: 15px; margin-bottom: 13px; }
+.skeleton-line-short { width: 38%; height: 9px; margin-bottom: 17px; }
+.skeleton-line-actions { width: 76px; height: 30px; border-radius: 9px; }
+.preview-skeleton-line { height: 11px; margin: 0 0 17px; }
+.preview-skeleton-line-1 { width: 94%; }
+.preview-skeleton-line-2 { width: 100%; }
+.preview-skeleton-line-3 { width: 87%; }
+.preview-skeleton-line-4 { width: 96%; }
+.preview-skeleton-line-5 { width: 62%; }
+@keyframes skeleton-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -120% 0; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .skeleton-line {
+    background: linear-gradient(90deg, #302027 25%, #493039 50%, #302027 75%);
+    background-size: 220% 100%;
+  }
+  .project-card:hover { box-shadow: 0 8px 22px rgba(0, 0, 0, .2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
