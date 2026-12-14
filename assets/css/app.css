@@ -503,3 +503,17 @@ html, body, .topbar, .workspace, .panel, .dashboard, .project-card,
 .structured-block-part .structured-block-source { font-size: 12px; }
 
 .structured-block-sentence-unit { padding: 3px 7px; border-radius: 6px; color: var(--text); background: var(--surface-soft); font-size: 10px; font-weight: 700; }
+
+
+/* Phase 2: bilingual direction and readable sentence breakdown */
+.structured-block-source[dir="ltr"] { direction: ltr; text-align: left; unicode-bidi: isolate; }
+.structured-block-source[dir="rtl"] { direction: rtl; text-align: right; unicode-bidi: isolate; }
+.structured-block-part-sentence { border-inline-start-color: var(--brand-soft); }
+.structured-block-part-sentence .structured-block-source { font-size: 15px; font-weight: 700; letter-spacing: .01em; }
+.structured-block-part-translation .structured-block-source { direction: rtl; text-align: right; }
+.sentence-segments { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 10px; }
+.sentence-segments-caption { flex-basis: 100%; color: var(--muted); font-size: 10px; }
+.sentence-segment { display: inline-flex; max-width: 100%; padding: 6px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-soft); color: var(--text); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.sentence-segment[dir="ltr"] { direction: ltr; text-align: left; unicode-bidi: isolate; }
+.sentence-segment-connector { border-color: var(--gold); background: var(--gold-soft); font-weight: 800; }
+.structured-source-table th, .structured-source-table td { unicode-bidi: plaintext; }
