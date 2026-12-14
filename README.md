@@ -15,6 +15,8 @@ A local-first German learning material organizer and PDF study studio.
 - Motion respects the system-level reduced-motion preference, including the theme reveal.
 - Project data is stored in IndexedDB on the current browser/device.
 - Original text is stored as `originalContent`, separately from structured content and optional enhancements.
+- Phase 2 foundation: a local, deterministic structure proposal that segments source text into blocks and records exact source offsets.
+- Users explicitly approve a proposed structure before it becomes part of the project's `structuredContent`; source text is never rewritten by this organizer.
 
 ## Run locally
 
@@ -35,7 +37,8 @@ Projects are stored in the browser's IndexedDB. They are not uploaded to GitHub,
 ## Current limitations
 
 - The page preview is preliminary; true automatic A4 pagination is not implemented.
-- Structured recognition of the nine lesson sections and source-to-layout validation are not implemented.
+- Automatic semantic recognition of lesson-specific sections (grammar, vocabulary, dialogues, exercises, etc.) is not implemented; current organization is a source-preserving structural proposal based on paragraph boundaries and simple line patterns.
+- Full source-to-layout integrity validation and visual layout editing are not implemented.
 - Visual layout editing is not implemented.
 - JSON backup export/import is not implemented.
 - PDF/Word source-file import remains deferred; currently supported source files are plain text and Markdown.
