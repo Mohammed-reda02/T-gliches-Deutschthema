@@ -260,7 +260,7 @@ function isSourceHeading(rawText) {
   const numberedHeading = /^\d{1,2}[.)]\s+\S/.test(cleanHeading) && cleanHeading.length <= 120 && !/[.!?؟]$/.test(cleanHeading);
   const labeledHeading = /^(?:satz\s*\d+(?:\s*[:：-].*)?|teil\s*\d+(?:\s*[:：-].*)?|abschnitt\s*\d+|study\s*days?|progress|speaking practice|lernziel|ziel|zusammenfassung|einleitung|inhalt|wortschatz|vokabeln|grammatik|grammatische regeln|dialoge?|gespräche?|übungen|aufgaben|quiz|fragen|redemittel|beispiele?|übersetzung|ملخص|مقدمة|المحتويات|المفردات|القواعد|الحوارات|الحوار|التمارين|التدريبات|الأسئلة|العبارات|الأمثلة|الترجمة|تدريب المحادثة|التدريب على الكلام|التحدث|المحادثة)(?:\s*[:：-].*|\s*$)/i.test(cleanHeading);
   const titleLike = cleanHeading.length <= 85 && cleanHeading.split(/\s+/).length <= 10
-    && !/[.!?؟،,؛;]$/.test(cleanHeading) && /^[A-ZÄÖÜẞ#0-9]/.test(cleanHeading);
+    && !/[.!?؟،,؛;:]/.test(cleanHeading) && /^[A-ZÄÖÜẞ#0-9]/.test(cleanHeading);
   return /^#{1,6}\s+/.test(firstLine) || detectSectionKind(firstLine) !== null || numberedHeading || labeledHeading
     || (titleLike && /[A-ZÄÖÜẞ]/.test(cleanHeading));
 }
@@ -503,6 +503,8 @@ function invalidateStructuredContent() {
 }
 
 function setOrganizationPendingState() {
+  organizationRunId += 1;
+  organizeContentButton.disabled = false;
   currentStructuredContent = [];
   proposedStructuredContent = [];
   structuredPanel.hidden = true;
@@ -738,6 +740,9 @@ async function saveCurrentProject() {
 
 async function openSavedProject(id) {
   if (!confirmDiscardChanges()) return;
+  organizationRunId += 1;
+  organizeContentButton.disabled = false;
+  organizationProgress.hidden = true;
 
   showPreviewSkeleton();
   try {
@@ -774,6 +779,8 @@ async function openSavedProject(id) {
 
 function startNewProject() {
   if (!confirmDiscardChanges()) return;
+  organizationRunId += 1;
+  organizeContentButton.disabled = false;
 
   currentProjectId = null;
   titleInput.value = "";
