@@ -234,15 +234,15 @@ function detectSectionKind(rawText) {
   const heading = rawText.split(/\r\n|\n|\r/).find((line) => line.trim())?.trim() || "";
   const normalized = heading.replace(/^#{1,6}\s*/, "").replace(/[:：]\s*$/, "").toLocaleLowerCase();
   const sections = [
-    { kind: "grammar", pattern: /^(?:grammatik|grammar|grammatische regeln|القواعد|النحو)(?:\\b|$)/i },
-    { kind: "vocabulary", pattern: /^(?:wortschatz|vokabeln|vocabulary|neue wörter|المفردات|كلمات جديدة)(?:\\b|$)/i },
-    { kind: "dialogue", pattern: /^(?:dialog(?:e)?|gespräch(?:e)?|conversation(?:s)?|حوارات|حوار|محادثة)(?:\\b|$)/i },
-    { kind: "exercises", pattern: /^(?:übungen|aufgaben|exercise(?:s)?|quiz|fragen|تمارين|تدريبات|أسئلة)(?:\\b|$)/i },
-    { kind: "phrases", pattern: /^(?:redemittel|ausdrücke|useful phrases|عبارات|تعبيرات)(?:\\b|$)/i },
-    { kind: "examples", pattern: /^(?:beispiele?|examples|أمثلة)(?:\\b|$)/i },
-    { kind: "translation", pattern: /^(?:übersetzung|translation|ترجمة)(?:\\b|$)/i },
-    { kind: "topics", pattern: /^(?:themen?|topics?|موضوع|موضوعات)(?:\\b|$)/i },
-    { kind: "lesson", pattern: /^(?:kapitel|lektion|teil|abschnitt|unit|lesson)(?:\\b|$)/i }
+    { kind: "grammar", pattern: /^(?:grammatik|grammar|grammatische regeln|القواعد|النحو)(?:\b|$)/i },
+    { kind: "vocabulary", pattern: /^(?:wortschatz|vokabeln|vocabulary|neue wörter|المفردات|كلمات جديدة)(?:\b|$)/i },
+    { kind: "dialogue", pattern: /^(?:dialog(?:e)?|gespräch(?:e)?|conversation(?:s)?|حوارات|حوار|محادثة)(?:\b|$)/i },
+    { kind: "exercises", pattern: /^(?:übungen|aufgaben|exercise(?:s)?|quiz|fragen|تمارين|تدريبات|أسئلة)(?:\b|$)/i },
+    { kind: "phrases", pattern: /^(?:redemittel|ausdrücke|useful phrases|عبارات|تعبيرات)(?:\b|$)/i },
+    { kind: "examples", pattern: /^(?:beispiele?|examples|أمثلة)(?:\b|$)/i },
+    { kind: "translation", pattern: /^(?:übersetzung|translation|ترجمة)(?:\b|$)/i },
+    { kind: "topics", pattern: /^(?:themen?|topics?|موضوع|موضوعات)(?:\b|$)/i },
+    { kind: "lesson", pattern: /^(?:kapitel|lektion|teil|abschnitt|unit|lesson)(?:\b|$)/i }
   ];
   return sections.find((section) => section.pattern.test(normalized))?.kind || null;
 }
@@ -308,7 +308,7 @@ function buildStructuredContent(source) {
       const classification = classifySourceBlock(rawText, activeSection);
       if (classification.type === "heading") activeSection = sectionKind;
       blocks.push({
-        id: \`block-\${cursor}\`,
+        id: `block-${cursor}`,
         type: classification.type,
         category: sectionKind || activeSection || "general",
         sectionKind: sectionKind || activeSection || "general",
@@ -321,7 +321,7 @@ function buildStructuredContent(source) {
       });
     }
     const separatorEnd = match.index + match[0].length;
-    blocks.push({ id: \`block-\${match.index}\`, type: "separator", sourceStart: match.index, sourceEnd: separatorEnd, sourceText: match[0], approved: false });
+    blocks.push({ id: `block-${match.index}`, type: "separator", sourceStart: match.index, sourceEnd: separatorEnd, sourceText: match[0], approved: false });
     cursor = separatorEnd;
   }
   if (cursor < source.length) {
@@ -330,7 +330,7 @@ function buildStructuredContent(source) {
     const classification = classifySourceBlock(rawText, activeSection);
     if (classification.type === "heading") activeSection = sectionKind;
     blocks.push({
-      id: \`block-\${cursor}\`,
+      id: `block-${cursor}`,
       type: classification.type,
       category: sectionKind || activeSection || "general",
       sectionKind: sectionKind || activeSection || "general",
@@ -361,7 +361,7 @@ function renderStructuredContent(blocks, approved = false) {
   };
   visibleBlocks.forEach((block) => {
     const card = document.createElement("article");
-    card.className = \`structured-block structured-block-\${block.type}\`;
+    card.className = `structured-block structured-block-${block.type}`;
     const heading = document.createElement("div");
     heading.className = "structured-block-meta";
     const kind = document.createElement("span");
@@ -406,8 +406,8 @@ function renderStructuredContent(blocks, approved = false) {
   structuredPanel.hidden = visibleBlocks.length === 0;
   acceptStructureButton.hidden = approved || visibleBlocks.length === 0;
   acceptStructureButton.disabled = approved || visibleBlocks.length === 0;
-  if (approved) structuredStatus.textContent = \`تم اعتماد \${visibleBlocks.length} أجزاء تنظيمية. النص الأصلي محفوظ دون تغيير.\`;
-  else if (visibleBlocks.length) structuredStatus.textContent = \`تم اقتراح \${visibleBlocks.length} أجزاء. راجع نوع كل جزء وطريقة عرضه ثم اضغط «اعتماد التنظيم».\`;
+  if (approved) structuredStatus.textContent = `تم اعتماد ${visibleBlocks.length} أجزاء تنظيمية. النص الأصلي محفوظ دون تغيير.`;
+  else if (visibleBlocks.length) structuredStatus.textContent = `تم اقتراح ${visibleBlocks.length} أجزاء. راجع نوع كل جزء وطريقة عرضه ثم اضغط «اعتماد التنظيم».`;
   else structuredStatus.textContent = "أضف نصًا أولًا حتى نقدر نقترح تنظيمه.";
 }
 
