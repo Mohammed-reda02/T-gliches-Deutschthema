@@ -111,11 +111,10 @@ function getDisplayLines(text) {
 }
 
 function getVocabularyPair(text) {
-  const match = String(text || "").trim().match(/^(.+?)\s*(?:→|::|\s[–—-]\s|\t|\|)\s*(.+)$/u);
+  const line = String(text || "").trim().replace(/^(?:[-*•]|\d+[.)])\s+/, "");
+  const match = line.match(/^(.+?)\s*(?:→|::|\s[–—-]\s|\s=\s|\t|\|)\s*(.+)$/u);
   return match ? [match[1].trim(), match[2].trim()] : null;
-}
-
-function getDialogueLine(text) {
+}function getDialogueLine(text) {
   const match = String(text || "").trim().match(/^([\p{L}][\p{L}\s.'’-]{0,28}):\s*(.+)$/u);
   return match ? [match[1].trim(), match[2].trim()] : null;
 }
@@ -208,11 +207,18 @@ function createBlockElement(block) {
       label.className = "paper-analysis-label";
       label.textContent = part.label || "جزء من التحليل";
       const value = part.contentText ?? part.sourceText ?? "";
-      const content = document.createElement("div");
-      content.className = "paper-block-content";
-      content.textContent = value;
-      content.dir = getContentDirection(value, part.type === "sentence" ? "ltr" : part.type === "translation" ? "rtl" : "auto");
-      partElement.append(label, content);
+      partElement.append(label);
+      if (part.type === "vocabulary") {
+        appendTypedContent(partElement, { type: "vocabulary-list", sourceText: value }, "paper");
+      } else if (part.type === "grammar") {
+        appendTypedContent(partElement, { type: "grammar-rule", sourceText: value }, "paper");
+      } else {
+        const content = document.createElement("div");
+        content.className = "paper-block-content";
+        content.textContent = value;
+        content.dir = getContentDirection(value, part.type === "sentence" ? "ltr" : part.type === "translation" ? "rtl" : "auto");
+        partElement.append(content);
+      }
       if (part.type === "sentence") {
         const segments = splitSentenceForDisplay(value);
         if (segments.length) {
