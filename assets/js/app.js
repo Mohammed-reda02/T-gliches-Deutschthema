@@ -17,6 +17,11 @@ const saveProjectButton = document.querySelector("#saveProject");
 const saveFeedback = document.querySelector("#saveFeedback");
 const currentProjectLabel = document.querySelector("#currentProjectLabel");
 const newProjectButton = document.querySelector("#newProject");
+const organizeContentButton = document.querySelector("#organizeContent");
+const acceptStructureButton = document.querySelector("#acceptStructure");
+const structuredPanel = document.querySelector("#structuredPanel");
+const structuredBlockList = document.querySelector("#structuredBlockList");
+const structuredStatus = document.querySelector("#structuredStatus");
 
 const DATABASE_NAME = "deutsch-study-studio";
 const DATABASE_VERSION = 1;
@@ -26,6 +31,8 @@ let database = null;
 let currentProjectId = null;
 let hasUnsavedChanges = false;
 let installPrompt = null;
+let currentStructuredContent = [];
+let proposedStructuredContent = [];
 let systemThemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
 const themeToggle = document.querySelector("#themeToggle");
 const themeToggleIcon = document.querySelector("#themeToggleIcon");
@@ -222,6 +229,75 @@ function showProjectListSkeleton() {
   }
 }
 
+
+function classifySourceBlock(rawText) {
+  const meaningfulLine = rawText.split(/\r\n|\n|\r/).find((line) => line.trim()) || "";
+  const trimmed = meaningfulLine.trim();
+  if (!trimmed) return "separator";
+  if (/^#{1,6}\s+/.test(trimmed) || /^(?:Kapitel|Lektion|Teil|Abschnitt|Grammatik|Wortschatz|Redemittel|Übungen|Aufgaben|Dialoge|Themen)\b/i.test(trimmed) || (/^[^.!?؟]{2,65}$/.test(trimmed) && trimmed === trimmed.toLocaleUpperCase("de-DE"))) return "heading";
+  if (/^(?:[-*•]|\d+[.)])\s+/.test(trimmed)) return "list";
+  if (rawText.includes("|") && rawText.split(/\r\n|\n|\r/).filter((line) => line.includes("|")).length > 1) return "table";
+  return "paragraph";
+}
+
+function buildStructuredContent(source) {
+  const blocks = [];
+  const separatorPattern = /(?:\r\n|\n|\r){2,}/g;
+  let cursor = 0;
+  let match;
+  while ((match = separatorPattern.exec(source)) !== null) {
+    if (match.index > cursor) {
+      const rawText = source.slice(cursor, match.index);
+      blocks.push({ id: \`block-\${cursor}\`, type: classifySourceBlock(rawText), sourceStart: cursor, sourceEnd: match.index, sourceText: rawText, approved: false });
+    }
+    const separatorEnd = match.index + match[0].length;
+    blocks.push({ id: \`block-\${match.index}\`, type: "separator", sourceStart: match.index, sourceEnd: separatorEnd, sourceText: match[0], approved: false });
+    cursor = separatorEnd;
+  }
+  if (cursor < source.length) {
+    const rawText = source.slice(cursor);
+    blocks.push({ id: \`block-\${cursor}\`, type: classifySourceBlock(rawText), sourceStart: cursor, sourceEnd: source.length, sourceText: rawText, approved: false });
+  }
+  return blocks;
+}
+
+function renderStructuredContent(blocks, approved = false) {
+  structuredBlockList.replaceChildren();
+  const visibleBlocks = blocks.filter((block) => block.type !== "separator");
+  visibleBlocks.forEach((block) => {
+    const card = document.createElement("article");
+    card.className = \`structured-block structured-block-\${block.type}\`;
+    const heading = document.createElement("div");
+    heading.className = "structured-block-meta";
+    const kind = document.createElement("span");
+    const labels = { heading: "عنوان", paragraph: "فقرة", list: "قائمة", table: "جدول محتمل" };
+    kind.textContent = labels[block.type] || "نص";
+    const range = document.createElement("span");
+    range.textContent = \`المصدر: \${block.sourceStart}–\${block.sourceEnd}\`;
+    heading.append(kind, range);
+    const content = document.createElement("pre");
+    content.className = "structured-block-source";
+    content.textContent = block.sourceText;
+    card.append(heading, content);
+    structuredBlockList.append(card);
+  });
+  structuredPanel.hidden = visibleBlocks.length === 0;
+  acceptStructureButton.hidden = approved || visibleBlocks.length === 0;
+  acceptStructureButton.disabled = approved || visibleBlocks.length === 0;
+  if (approved) structuredStatus.textContent = \`تم اعتماد \${visibleBlocks.length} أجزاء تنظيمية. النص الأصلي محفوظ دون تغيير.\`;
+  else if (visibleBlocks.length) structuredStatus.textContent = \`تم اقتراح \${visibleBlocks.length} أجزاء. راجعها ثم اضغط «اعتماد التنظيم» لحفظها ضمن المشروع.\`;
+  else structuredStatus.textContent = "أضف نصًا أولًا حتى نقدر نقترح تنظيمه.";
+}
+
+function invalidateStructuredContent() {
+  if (!currentStructuredContent.length && !proposedStructuredContent.length) return;
+  currentStructuredContent = [];
+  proposedStructuredContent = [];
+  structuredPanel.hidden = true;
+  acceptStructureButton.hidden = true;
+  structuredStatus.textContent = "اتغير النص الأصلي؛ أعد اقتراح التنظيم لمطابقة النسخة الحالية.";
+}
+
 function renderPreview() {
   documentPreview.classList.remove("is-loading");
   previewContent.removeAttribute("aria-busy");
@@ -329,7 +405,7 @@ async function saveCurrentProject() {
     id: currentProjectId || createId(),
     title: titleInput.value.trim() || "مشروع بدون عنوان",
     originalContent: sourceInput.value,
-    structuredContent: [],
+    structuredContent: currentStructuredContent,
     enhancements: [],
     designSettings: {},
     pageSettings: {},
@@ -381,6 +457,10 @@ async function openSavedProject(id) {
     currentProjectId = project.id;
     titleInput.value = project.title || "";
     sourceInput.value = project.originalContent ?? "";
+    currentStructuredContent = Array.isArray(project.structuredContent) ? project.structuredContent : [];
+    proposedStructuredContent = [];
+    if (currentStructuredContent.length) renderStructuredContent(currentStructuredContent, true);
+    else structuredPanel.hidden = true;
     hasUnsavedChanges = false;
     updateCurrentProjectLabel(project);
     saveFeedback.textContent = "";
@@ -400,6 +480,10 @@ function startNewProject() {
   currentProjectId = null;
   titleInput.value = "";
   sourceInput.value = "";
+  currentStructuredContent = [];
+  proposedStructuredContent = [];
+  structuredPanel.hidden = true;
+  acceptStructureButton.hidden = true;
   hasUnsavedChanges = false;
   updateCurrentProjectLabel(null);
   saveFeedback.textContent = "مشروع جديد. احفظه بعد إضافة المحتوى.";
@@ -420,6 +504,10 @@ async function deleteSavedProject(id) {
     await removeProject(id);
     if (currentProjectId === id) {
       currentProjectId = null;
+      currentStructuredContent = [];
+      proposedStructuredContent = [];
+      structuredPanel.hidden = true;
+      acceptStructureButton.hidden = true;
       hasUnsavedChanges = false;
       titleInput.value = "";
       sourceInput.value = "";
@@ -435,11 +523,33 @@ async function deleteSavedProject(id) {
   }
 }
 
+organizeContentButton.addEventListener("click", () => {
+  if (!sourceInput.value) {
+    structuredPanel.hidden = false;
+    structuredStatus.textContent = "الصق نص الدرس أولًا، وبعدها اطلب اقتراح التنظيم.";
+    structuredBlockList.replaceChildren();
+    acceptStructureButton.hidden = true;
+    return;
+  }
+  proposedStructuredContent = buildStructuredContent(sourceInput.value);
+  renderStructuredContent(proposedStructuredContent, false);
+});
+
+acceptStructureButton.addEventListener("click", () => {
+  if (!proposedStructuredContent.length) return;
+  currentStructuredContent = proposedStructuredContent.map((block) => ({ ...block, approved: true }));
+  proposedStructuredContent = [];
+  renderStructuredContent(currentStructuredContent, true);
+  markDirty();
+  structuredStatus.textContent += " اضغط «حفظ المشروع» للاحتفاظ بالتنظيم على جهازك.";
+});
+
 titleInput.addEventListener("input", () => {
   renderPreview();
   markDirty();
 });
 sourceInput.addEventListener("input", () => {
+  invalidateStructuredContent();
   renderPreview();
   markDirty();
 });
@@ -469,6 +579,10 @@ openTextFile.addEventListener("change", async (event) => {
   try {
     sourceInput.value = await file.text();
     titleInput.value = file.name.replace(/\.(txt|md|text)$/i, "");
+    currentStructuredContent = [];
+    proposedStructuredContent = [];
+    structuredPanel.hidden = true;
+    acceptStructureButton.hidden = true;
     currentProjectId = null;
     hasUnsavedChanges = true;
     updateCurrentProjectLabel(null);
