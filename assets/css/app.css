@@ -449,3 +449,18 @@ html, body, .topbar, .workspace, .panel, .dashboard, .project-card,
   .preview-content { color: #222 !important; font-size: 11pt; line-height: 1.7; }
   .preview-kicker { color: #6B3440 !important; }
 }
+
+
+/* Phase 2: source-preserving content organization */
+.content-engine-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.structured-panel { margin: 0 0 18px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.structured-panel[hidden] { display: none; }
+.structured-panel-heading h3 { margin: 0; color: var(--brand); font-size: 15px; }
+.structured-panel-heading p, .structured-status { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.structured-block-list { display: grid; gap: 9px; margin-top: 14px; }
+.structured-block { min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--page); }
+.structured-block-meta { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; color: var(--muted); font-size: 10px; }
+.structured-block-source { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; color: var(--text); font: inherit; font-size: 13px; line-height: 1.85; }
+.structured-block-heading { border-inline-start: 3px solid var(--gold); }
+.structured-block-heading .structured-block-source { font-weight: 800; }
+.structured-block-table { border-style: dashed; }
