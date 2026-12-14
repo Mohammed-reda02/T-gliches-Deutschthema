@@ -8,6 +8,15 @@
   <title>Deutsch Study Studio</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
+  <script>
+    (() => {
+      const savedMode = localStorage.getItem("dss-theme-mode") || "system";
+      const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const theme = savedMode === "system" ? (systemDark ? "dark" : "light") : savedMode;
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.dataset.themeMode = savedMode;
+    })();
+  </script>
   <link rel="stylesheet" href="./assets/css/app.css">
 </head>
 <body>
@@ -19,7 +28,7 @@
         <small>مساحة تنظيم ومراجعة دروس الألماني</small>
       </span>
     </a>
-    <div class="topbar-actions">
+    <div class="topbar-actions">\n      <button class="button button-quiet theme-toggle" id="themeToggle" type="button" aria-label="التبديل إلى الوضع الداكن" title="تبديل الوضع الفاتح والداكن"><span class="theme-toggle-icon" id="themeToggleIcon" aria-hidden="true">☾</span><span class="theme-toggle-label">المظهر</span></button>\n      <button class="button button-quiet theme-system-button" id="themeSystem" type="button" hidden>تلقائي</button>
       <button class="button button-quiet install-button" id="installApp" type="button" hidden>تثبيت التطبيق</button>
       <span class="offline-status" id="connectionStatus">متصل</span>
     </div>
