@@ -25,7 +25,67 @@ const PROJECT_STORE = "projects";
 let database = null;
 let currentProjectId = null;
 let hasUnsavedChanges = false;
-let installPrompt = null;\nlet systemThemeQuery = window.matchMedia("(prefers-color-scheme: dark)");\nconst themeToggle = document.querySelector("#themeToggle");\nconst themeToggleIcon = document.querySelector("#themeToggleIcon");\nconst themeSystemButton = document.querySelector("#themeSystem");\nconst themeColorMeta = document.querySelector('meta[name="theme-color"]');\n\nfunction getThemeMode() { return localStorage.getItem("dss-theme-mode") || "system"; }\nfunction getResolvedTheme(mode = getThemeMode()) {\n  return mode === "system" ? (systemThemeQuery.matches ? "dark" : "light") : mode;\n}\nfunction updateThemeControls() {\n  const theme = document.documentElement.dataset.theme || getResolvedTheme();\n  const mode = getThemeMode();\n  themeToggleIcon.textContent = theme === "dark" ? "☀" : "☾";\n  themeToggle.setAttribute("aria-pressed", String(theme === "dark"));\n  themeToggle.setAttribute("aria-label", theme === "dark" ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن");\n  themeToggle.title = theme === "dark" ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن";\n  themeSystemButton.hidden = mode === "system";\n  themeColorMeta?.setAttribute("content", theme === "dark" ? "#140A0C" : "#4A1521");\n}\nfunction applyTheme(theme, mode) {\n  document.documentElement.dataset.theme = theme;\n  document.documentElement.dataset.themeMode = mode;\n  if (mode === "system") localStorage.removeItem("dss-theme-mode");\n  else localStorage.setItem("dss-theme-mode", mode);\n  updateThemeControls();\n}\nfunction transitionTheme(nextTheme, nextMode) {\n  const root = document.documentElement;\n  const rect = themeToggle.getBoundingClientRect();\n  const x = rect.left + rect.width / 2;\n  const y = rect.top + rect.height / 2;\n  const radius = Math.ceil(Math.max(\n    Math.hypot(x, y), Math.hypot(window.innerWidth - x, y),\n    Math.hypot(x, window.innerHeight - y),\n    Math.hypot(window.innerWidth - x, window.innerHeight - y)\n  )) + 2;\n  root.style.setProperty("--theme-x", x + "px");\n  root.style.setProperty("--theme-y", y + "px");\n  root.style.setProperty("--theme-radius", radius + "px");\n  if (typeof document.startViewTransition === "function" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {\n    try { document.startViewTransition(() => applyTheme(nextTheme, nextMode)); return; }\n    catch (error) { console.warn("Theme reveal fallback:", error); }\n  }\n  applyTheme(nextTheme, nextMode);\n}\nfunction initializeTheme() {\n  updateThemeControls();\n  themeToggle.addEventListener("click", () => {\n    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";\n    transitionTheme(nextTheme, nextTheme);\n  });\n  themeSystemButton.addEventListener("click", () => transitionTheme(getResolvedTheme("system"), "system"));\n  systemThemeQuery.addEventListener?.("change", () => {\n    if (getThemeMode() === "system") transitionTheme(getResolvedTheme("system"), "system");\n  });\n}\n
+let installPrompt = null;
+let systemThemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const themeToggle = document.querySelector("#themeToggle");
+const themeToggleIcon = document.querySelector("#themeToggleIcon");
+const themeSystemButton = document.querySelector("#themeSystem");
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+
+function getThemeMode() { try { return localStorage.getItem("dss-theme-mode") || "system"; } catch { return "system"; } }
+function getResolvedTheme(mode = getThemeMode()) {
+  return mode === "system" ? (systemThemeQuery.matches ? "dark" : "light") : mode;
+}
+function updateThemeControls() {
+  const theme = document.documentElement.dataset.theme || getResolvedTheme();
+  const mode = getThemeMode();
+  themeToggleIcon.textContent = theme === "dark" ? "☀" : "☾";
+  themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
+  themeToggle.setAttribute("aria-label", theme === "dark" ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن");
+  themeToggle.title = theme === "dark" ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن";
+  themeSystemButton.hidden = mode === "system";
+  themeColorMeta?.setAttribute("content", theme === "dark" ? "#140A0C" : "#4A1521");
+}
+function applyTheme(theme, mode) {
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.dataset.themeMode = mode;
+  try {
+    if (mode === "system") localStorage.removeItem("dss-theme-mode");
+    else localStorage.setItem("dss-theme-mode", mode);
+  } catch (error) { console.warn("Could not persist theme preference:", error); }
+  updateThemeControls();
+}
+function transitionTheme(nextTheme, nextMode) {
+  const root = document.documentElement;
+  const rect = themeToggle.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  const radius = Math.ceil(Math.max(
+    Math.hypot(x, y), Math.hypot(window.innerWidth - x, y),
+    Math.hypot(x, window.innerHeight - y),
+    Math.hypot(window.innerWidth - x, window.innerHeight - y)
+  )) + 2;
+  root.style.setProperty("--theme-x", x + "px");
+  root.style.setProperty("--theme-y", y + "px");
+  root.style.setProperty("--theme-radius", radius + "px");
+  if (typeof document.startViewTransition === "function" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    try { document.startViewTransition(() => applyTheme(nextTheme, nextMode)); return; }
+    catch (error) { console.warn("Theme reveal fallback:", error); }
+  }
+  applyTheme(nextTheme, nextMode);
+}
+function initializeTheme() {
+  updateThemeControls();
+  themeToggle.addEventListener("click", () => {
+    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    transitionTheme(nextTheme, nextTheme);
+  });
+  themeSystemButton.addEventListener("click", () => transitionTheme(getResolvedTheme("system"), "system"));
+  systemThemeQuery.addEventListener?.("change", () => {
+    if (getThemeMode() === "system") transitionTheme(getResolvedTheme("system"), "system");
+  });
+}
+
 
 function openDatabase() {
   return new Promise((resolve, reject) => {
@@ -467,6 +527,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 }
 
 async function initializeApp() {
+  initializeTheme();
   renderPreview();
   showProjectListSkeleton();
 
