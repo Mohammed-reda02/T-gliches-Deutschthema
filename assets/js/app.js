@@ -310,6 +310,7 @@ function mergeAdjacentVocabularyRows(blocks, source) {
 
     const entries = [first];
     let cursor = index + 1;
+    let lastEntryIndex = index;
     while (cursor < blocks.length) {
       while (cursor < blocks.length && blocks[cursor].type === "separator") cursor += 1;
       const candidate = blocks[cursor];
@@ -317,6 +318,7 @@ function mergeAdjacentVocabularyRows(blocks, source) {
       const candidateDelimiter = candidate.sourceText.includes("|") ? "|" : candidate.sourceText.includes("\t") ? "\t" : null;
       if (candidateDelimiter !== delimiter) break;
       entries.push(candidate);
+      lastEntryIndex = cursor;
       cursor += 1;
     }
 
@@ -345,7 +347,7 @@ function mergeAdjacentVocabularyRows(blocks, source) {
       sourceEnd: last.sourceEnd,
       sourceText: source.slice(first.sourceStart, last.sourceEnd)
     });
-    index = cursor - 1;
+    index = lastEntryIndex;
   }
   return merged;
 }
