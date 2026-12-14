@@ -3,7 +3,18 @@
   --brand: #4A1521;
   --brand-soft: #6B3440;
   --gold: #E2B25B;
-  --gold-hover: #C99A46;\n  --gold-ink: #78551E;\n  --gold-soft: #FFF3D8;
+  --gold-hover: #C99A46;
+  --control-bg: #FFFEFD;
+  --preview-bg: #FFFFFF;
+  --preview-text: #2B0B13;
+  --muted-soft: #9B8D90;
+  --surface-hover: #F0DDE1;
+  --gold-ink: #78551E;
+  --gold-soft: #FFF3D8;
+  --card-hover-shadow: 0 8px 22px rgba(52, 19, 29, .08);
+  --theme-transition: background-color .32s ease, color .32s ease, border-color .32s ease, box-shadow .32s ease;
+  --gold-ink: #78551E;
+  --gold-soft: #FFF3D8;
   --page: #FBF9F5;
   --surface: #FFFFFF;
   --surface-soft: #F6E9EB;
@@ -11,8 +22,10 @@
   --text: #2B0B13;
   --muted: #6B5E61;
   --border: #E8DDE0;
-  --shadow: 0 14px 38px rgba(52, 19, 29, .07);\n  --card-hover-shadow: 0 8px 22px rgba(52, 19, 29, .08);
-  --radius-lg: 20px;\n  --theme-transition: background-color .32s ease, color .32s ease, border-color .32s ease, box-shadow .32s ease;
+  --shadow: 0 14px 38px rgba(52, 19, 29, .07);
+  --card-hover-shadow: 0 8px 22px rgba(52, 19, 29, .08);
+  --radius-lg: 20px;
+  --theme-transition: background-color .32s ease, color .32s ease, border-color .32s ease, box-shadow .32s ease;
   --radius-md: 14px;
   font-family: Inter, Cairo, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -67,7 +80,11 @@ button { cursor: pointer; }
 .brand-copy strong { font-size: 15px; letter-spacing: .01em; }
 .brand-copy small { color: #E9D9DC; font-size: 11px; }
 
-.topbar-actions { display: flex; align-items: center; gap: 12px; }\n.theme-toggle { min-width: 42px; }\n.theme-toggle-icon { font-size: 17px; line-height: 1; }\n.theme-system-button { min-height: 34px; padding: 6px 10px; font-size: 10px; }\n.theme-toggle[aria-pressed="true"] { border-color: rgba(226,178,91,.7); }
+.topbar-actions { display: flex; align-items: center; gap: 12px; }
+.theme-toggle { min-width: 42px; }
+.theme-toggle-icon { font-size: 17px; line-height: 1; }
+.theme-system-button { min-height: 34px; padding: 6px 10px; font-size: 10px; }
+.theme-toggle[aria-pressed="true"] { border-color: rgba(226,178,91,.7); }
 .offline-status { color: #F1E4D2; font-size: 12px; }
 
 .workspace {
@@ -205,14 +222,70 @@ button { cursor: pointer; }
   .preview-actions { align-items: stretch; flex-direction: column; }
   .preview-actions .button { width: 100%; }
   .next-step { align-items: flex-start; }
-  .offline-status { display: none; }\n  .theme-toggle-label { display: none; }
+  .offline-status { display: none; }
+  .theme-toggle-label { display: none; }
 }
 
 
 
+
+/* Central theme tokens: system preference by default, user choice when selected. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #140A0C;
+  --surface: #211318;
+  --surface-soft: #3B2028;
+  --surface-warm: #302027;
+  --text: #F8EDF0;
+  --muted: #C5B2B6;
+  --border: #49333A;
+  --shadow: 0 14px 38px rgba(0, 0, 0, .22);
+  --control-bg: #1B1014;
+  --preview-bg: #1B1014;
+  --preview-text: #F2E7EA;
+  --muted-soft: #B8A5AA;
+  --surface-hover: #493039;
+  --gold-ink: #E2B25B;
+  --gold-soft: #3A2D18;
+  --card-hover-shadow: 0 8px 22px rgba(0, 0, 0, .2);
+}
+:root[data-theme="dark"] .intro h1,
+:root[data-theme="dark"] .panel-heading h2,
+:root[data-theme="dark"] .next-step h2,
+:root[data-theme="dark"] .document-preview > h2 { color: #F8EDF0; }
+:root[data-theme="dark"] .eyebrow { color: var(--gold); }
+:root[data-theme="dark"] .document-preview { border-color: var(--border); }
+:root[data-theme="dark"] .button-outline { color: var(--text); background: var(--surface); }
+:root[data-theme="dark"] .button-save { color: var(--text); border-color: var(--border); background: var(--surface-soft); }
+:root[data-theme="dark"] .next-step-icon { color: var(--gold-ink); background: var(--gold-soft); }
+:root[data-theme="dark"] .project-card { background: var(--control-bg); }
+:root[data-theme="dark"] .button-save:hover { background: var(--surface-hover); }
+
+html, body, .topbar, .workspace, .panel, .dashboard, .project-card,
+.title-input, .source-input, .view-switch, .document-preview,
+.document-preview > h2, .preview-content, .next-step, .next-step-icon,
+.button-outline, .button-save, .site-footer, .field-label, .source-footer,
+.preview-note, .preview-hint, .project-meta, .project-empty,
+.storage-note, .save-feedback, .current-project {
+  transition: var(--theme-transition);
+}
+
+/* A1-style circular reveal, originating at the theme control. */
+@supports (view-transition-name: root) {
+  ::view-transition-old(root) { animation: none; z-index: 0; }
+  ::view-transition-new(root) {
+    animation: dss-theme-circle .72s cubic-bezier(.2,.78,.18,1) both;
+    z-index: 1;
+  }
+}
+@keyframes dss-theme-circle {
+  from { clip-path: circle(0px at var(--theme-x, 50vw) var(--theme-y, 50vh)); }
+  to { clip-path: circle(var(--theme-radius, 150vmax) at var(--theme-x, 50vw) var(--theme-y, 50vh)); }
+}
+
 @media print {
   @page { size: A4; margin: 18mm 16mm; }
-  :root { color-scheme: light; }
+  :root { color-scheme: light; --page:#FFF; --surface:#FFF; --surface-soft:#FFF; --surface-warm:#FFF; --text:#222; --muted:#555; --border:#DDD; --control-bg:#FFF; --preview-bg:#FFF; --preview-text:#222; }
   body { background: #FFF !important; color: #222 !important; }
   .topbar, .intro, .source-panel, .preview-heading, .preview-note, .preview-actions, .next-step, .site-footer { display: none !important; }
   .workspace, .editor-layout, .preview-panel { display: block; width: 100%; margin: 0; padding: 0; border: 0; box-shadow: none; }
