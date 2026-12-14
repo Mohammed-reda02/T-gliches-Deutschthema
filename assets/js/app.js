@@ -282,12 +282,12 @@ function getDelimitedRows(rawText) {
 
 function extractSentenceAnalysisParts(rawText, sourceStart) {
   const labels = [
-    { type: "sentence", label: "الجملة الألمانية", pattern: /^(?:الجملة(?:\s+الألمانية)?|النص الألماني|Originalsatz|Ausgangssatz)\s*[:：]\s*/i },
-    { type: "translation", label: "الترجمة", pattern: /^(?:الترجمة|ترجمة الجملة|المعنى|Übersetzung|Bedeutung)\s*[:：]\s*/i },
-    { type: "analysis", label: "التحليل", pattern: /^(?:التحليل|تحليل الجملة|شرح الجملة|Analyse|Erklärung)\s*[:：]\s*/i },
-    { type: "structure", label: "تركيب الجملة", pattern: /^(?:تقسيم الجملة|تركيب الجملة|Satzbau|Aufbau)\s*[:：]\s*/i },
-    { type: "vocabulary", label: "شرح الكلمات", pattern: /^(?:الكلمات|شرح الكلمات|المفردات|Wortschatz|Wort für Wort)\s*[:：]\s*/i },
-    { type: "grammar", label: "القاعدة", pattern: /^(?:القاعدة|القواعد|Grammatik|Regel)\s*[:：]\s*/i },
+    { type: "sentence", label: "الجملة الألمانية", pattern: /^(?:الجملة(?:\s+الألمانية)?|النص الألماني|Originalsatz|Ausgangssatz)(?:\s*[:：]\s*|$)/i },
+    { type: "translation", label: "الترجمة", pattern: /^(?:الترجمة|ترجمة الجملة|المعنى|Übersetzung|Bedeutung)(?:\s*[:：]\s*|$)/i },
+    { type: "analysis", label: "التحليل", pattern: /^(?:التحليل|تحليل الجملة|شرح الجملة|Analyse|Erklärung)(?:\s*[:：]\s*|$)/i },
+    { type: "structure", label: "تركيب الجملة", pattern: /^(?:تقسيم الجملة|تركيب الجملة|Satzbau|Aufbau)(?:\s*[:：]\s*|$)/i },
+    { type: "vocabulary", label: "شرح الكلمات", pattern: /^(?:الكلمات|شرح الكلمات|المفردات|Wortschatz|Wort für Wort)(?:\s*[:：]\s*|$)/i },
+    { type: "grammar", label: "القاعدة", pattern: /^(?:القاعدة|القواعد|Grammatik|Regel)(?:\s*[:：]\s*|$)/i },
     { type: "note", label: "ملاحظة", pattern: /^(?:ملاحظة|تنبيه|Hinweis|Merke)\s*[:：]\s*/i }
   ];
   const lines = [];
@@ -310,7 +310,8 @@ function extractSentenceAnalysisParts(rawText, sourceStart) {
       label: active.label,
       sourceStart: sourceStart + active.start,
       sourceEnd: sourceStart + localEnd,
-      sourceText: rawText.slice(active.start, localEnd)
+      sourceText: rawText.slice(active.start, localEnd),
+      contentText: rawText.slice(active.contentStart ?? active.start, localEnd).replace(/^\s+/, "")
     });
     active = null;
   };
@@ -318,7 +319,7 @@ function extractSentenceAnalysisParts(rawText, sourceStart) {
   lines.forEach((line) => {
     if (line.match) {
       flush(line.start);
-      active = { type: line.match.item.type, label: line.match.item.label, start: line.start };
+      active = { type: line.match.item.type, label: line.match.item.label, start: line.start, contentStart: line.start + line.match.match[0].length };
     } else if (!active) {
       active = { type: "unlabeled", label: "محتوى غير معنْون", start: line.start };
     }
@@ -533,7 +534,7 @@ function renderStructuredContent(blocks, approved = false) {
         partLabel.textContent = part.label;
         const partText = document.createElement("pre");
         partText.className = "structured-block-source";
-        partText.textContent = part.sourceText;
+        partText.textContent = part.contentText ?? part.sourceText;
         partElement.append(partLabel, partText);
         partsContainer.append(partElement);
       });
