@@ -288,7 +288,7 @@ function extractSentenceAnalysisParts(rawText, sourceStart) {
     { type: "structure", label: "تركيب الجملة", pattern: /^(?:تقسيم الجملة|تركيب الجملة|Satzbau|Aufbau)(?:\s*[:：]\s*|$)/i },
     { type: "vocabulary", label: "شرح الكلمات", pattern: /^(?:الكلمات|شرح الكلمات|المفردات|Wortschatz|Wort für Wort)(?:\s*[:：]\s*|$)/i },
     { type: "grammar", label: "القاعدة", pattern: /^(?:القاعدة|القواعد|Grammatik|Regel)(?:\s*[:：]\s*|$)/i },
-    { type: "note", label: "ملاحظة", pattern: /^(?:ملاحظة|تنبيه|Hinweis|Merke)\s*[:：]\s*/i }
+    { type: "note", label: "ملاحظة", pattern: /^(?:ملاحظة|تنبيه|Hinweis|Merke)(?:\s*[:：]\s*|$)/i }
   ];
   const lines = [];
   let cursor = 0;
