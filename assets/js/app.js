@@ -320,6 +320,8 @@ function extractSentenceAnalysisParts(rawText, sourceStart) {
     if (line.match) {
       flush(line.start);
       active = { type: line.match.item.type, label: line.match.item.label, start: line.start, contentStart: line.start + line.match.match[0].length };
+    } else if (!active && line.text.trim() && /[A-Za-z\u00C0-\u024F]/u.test(line.text)) {
+      active = { type: "sentence", label: "الجملة الألمانية", start: line.start, contentStart: line.start };
     } else if (!active) {
       active = { type: "unlabeled", label: "محتوى غير معنْون", start: line.start };
     }
@@ -328,6 +330,30 @@ function extractSentenceAnalysisParts(rawText, sourceStart) {
   return parts.length ? parts : [{ type: "unlabeled", label: "محتوى غير معنْون", sourceStart, sourceEnd: sourceStart + rawText.length, sourceText: rawText }];
 }
 
+function getContentDirection(text, preferred = "auto") {
+  if (preferred === "ltr" || preferred === "rtl") return preferred;
+  const firstStrong = String(text || "").match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]|[A-Za-z\u00C0-\u024F]/u)?.[0] || "";
+  return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/u.test(firstStrong) ? "rtl" : "ltr";
+}
+
+function splitSentenceForDisplay(text) {
+  const value = String(text || "").trim();
+  if (!value) return [];
+  const separator = /\s+(?:und|aber|oder|denn|weil|dass|obwohl|während|nachdem|bevor|wenn|als|damit|sodass|sondern)\s+|[,;:]/giu;
+  const segments = [];
+  let cursor = 0;
+  for (const match of value.matchAll(separator)) {
+    const index = match.index ?? 0;
+    const before = value.slice(cursor, index).trim();
+    if (before) segments.push({ text: before, kind: "phrase" });
+    const connector = match[0].trim();
+    if (connector) segments.push({ text: connector, kind: "connector" });
+    cursor = index + match[0].length;
+  }
+  const tail = value.slice(cursor).trim();
+  if (tail) segments.push({ text: tail, kind: "phrase" });
+  return segments.length > 1 ? segments : [];
+}
 function classifySourceBlock(rawText, sectionKind, sourceStart = 0) {
   const lines = rawText.split(/\r\n|\n|\r/).filter((line) => line.trim());
   const firstLine = lines[0]?.trim() || "";
@@ -532,10 +558,31 @@ function renderStructuredContent(blocks, approved = false) {
         partElement.className = "structured-block-part structured-block-part-" + part.type;
         const partLabel = document.createElement("strong");
         partLabel.textContent = part.label;
+        const partValue = part.contentText ?? part.sourceText ?? "";
         const partText = document.createElement("pre");
         partText.className = "structured-block-source";
-        partText.textContent = part.contentText ?? part.sourceText;
+        partText.textContent = partValue;
+        partText.dir = getContentDirection(partValue, part.type === "sentence" ? "ltr" : part.type === "translation" ? "rtl" : "auto");
         partElement.append(partLabel, partText);
+        if (part.type === "sentence") {
+          const segments = splitSentenceForDisplay(partValue);
+          if (segments.length) {
+            const group = document.createElement("div");
+            group.className = "sentence-segments";
+            const caption = document.createElement("span");
+            caption.className = "sentence-segments-caption";
+            caption.textContent = "تقسيم بصري حسب الروابط وعلامات الترقيم";
+            group.append(caption);
+            segments.forEach((segment) => {
+              const chip = document.createElement("span");
+              chip.className = "sentence-segment sentence-segment-" + segment.kind;
+              chip.dir = "ltr";
+              chip.textContent = segment.text;
+              group.append(chip);
+            });
+            partElement.append(group);
+          }
+        }
         partsContainer.append(partElement);
       });
       card.append(heading, partsContainer);
