@@ -495,3 +495,9 @@ html, body, .topbar, .workspace, .panel, .dashboard, .project-card,
 .organization-progress progress[hidden] { display: none; }
 .organization-progress p { min-height: 20px; margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
 #openPreview:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Nested source-preserving parts inside sentence-analysis blocks. */
+.structured-block-parts { display: grid; gap: 9px; }
+.structured-block-part { min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-inline-start: 3px solid var(--gold); border-radius: 9px; background: var(--surface); }
+.structured-block-part > strong { display: block; margin-bottom: 5px; color: var(--brand); font-size: 11px; }
+.structured-block-part .structured-block-source { font-size: 12px; }
