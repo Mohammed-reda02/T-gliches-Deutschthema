@@ -41,8 +41,9 @@
         </div>
         <button class="button button-primary" id="newProject" type="button">＋ مشروع جديد</button>
       </div>
-      <div class="project-list" id="projectList" aria-live="polite">
-        <p class="project-empty">جاري تحميل مشاريعك...</p>
+      <div class="project-list" id="projectList" aria-live="polite" aria-busy="true">
+        <div class="skeleton-card" aria-hidden="true"><span class="skeleton-line skeleton-line-title"></span><span class="skeleton-line skeleton-line-short"></span><span class="skeleton-line skeleton-line-actions"></span></div>
+        <div class="skeleton-card" aria-hidden="true"><span class="skeleton-line skeleton-line-title"></span><span class="skeleton-line skeleton-line-short"></span><span class="skeleton-line skeleton-line-actions"></span></div>
       </div>
       <p class="storage-note" id="storageStatus" role="status">جاري تجهيز التخزين المحلي...</p>
     </section>
