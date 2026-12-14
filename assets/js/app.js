@@ -245,6 +245,7 @@ function detectSectionKind(rawText) {
     { kind: "dialogue", pattern: /^(?:dialog(?:e)?|gespräch(?:e)?|conversation(?:s)?|الحوارات|حوارات|الحوار|حوار|المحادثة|محادثة)(?:\b|(?=\s|$))/i },
     { kind: "exercises", pattern: /^(?:übungen|aufgaben|exercise(?:s)?|quiz|fragen|التمارين|تمارين|التدريبات|تدريبات|الأسئلة|أسئلة)(?:\b|(?=\s|$))/i },
     { kind: "phrases", pattern: /^(?:redemittel|ausdrücke|useful phrases|العبارات|عبارات|التعبيرات|تعبيرات)(?:\b|(?=\s|$))/i },
+    { kind: "sentence-analysis", pattern: /^(?:satzanalyse|sentence analysis|sentence breakdown|تحليل الجمل|تحليل الجملة|شرح الجمل|تفكيك الجمل)(?:\b|(?=\s|$))/i },
     { kind: "examples", pattern: /^(?:beispiele?|examples|الأمثلة|أمثلة)(?:\b|(?=\s|$))/i },
     { kind: "translation", pattern: /^(?:übersetzung|translation|الترجمة|ترجمة)(?:\b|(?=\s|$))/i },
     { kind: "topics", pattern: /^(?:themen?|topics?|الموضوعات|موضوعات|الموضوع|موضوع)(?:\b|(?=\s|$))/i },
@@ -259,7 +260,7 @@ function isSourceHeading(rawText, sectionKind = null) {
   const cleanHeading = firstLine.replace(/^#{1,6}\s*/, "").replace(/\*\*/g, "").trim();
   const numberedListEntry = ["vocabulary", "phrases"].includes(sectionKind) && /(?:\s[–—-]\s|→|\||\t)/.test(cleanHeading);
   const numberedHeading = /^\d{1,2}[.)]\s+\S/.test(cleanHeading) && cleanHeading.length <= 120 && !/[.!?؟]$/.test(cleanHeading) && !numberedListEntry;
-  const labeledHeading = /^(?:satz\s*\d+(?:\s*[:：-].*)?|teil\s*\d+(?:\s*[:：-].*)?|abschnitt\s*\d+|study\s*days?|progress|speaking practice|lernziel|ziel|zusammenfassung|einleitung|inhalt|wortschatz|vokabeln|grammatik|grammatische regeln|dialoge?|gespräche?|übungen|aufgaben|quiz|fragen|redemittel|beispiele?|übersetzung|ملخص|مقدمة|المحتويات|المفردات|القواعد|الحوارات|الحوار|التمارين|التدريبات|الأسئلة|العبارات|الأمثلة|الترجمة|القسم|الجزء|الدرس|الهدف|شرح|التحليل|التطبيق|المعنى|الاستخدام|ملاحظات|تدريب المحادثة|التدريب على الكلام|التحدث|المحادثة)(?:\s*[:：-].*|\s*$)/i.test(cleanHeading);
+  const labeledHeading = /^(?:satz\s*\d+|satzanalyse|sentence analysis|sentence breakdown|تحليل الجمل|تحليل الجملة|شرح الجمل|تفكيك الجمل|الجملة الألمانية|ترجمة الجملة(?:\s*[:：-].*)?|teil\s*\d+(?:\s*[:：-].*)?|abschnitt\s*\d+|study\s*days?|progress|speaking practice|lernziel|ziel|zusammenfassung|einleitung|inhalt|wortschatz|vokabeln|grammatik|grammatische regeln|dialoge?|gespräche?|übungen|aufgaben|quiz|fragen|redemittel|beispiele?|übersetzung|ملخص|مقدمة|المحتويات|المفردات|القواعد|الحوارات|الحوار|التمارين|التدريبات|الأسئلة|العبارات|الأمثلة|الترجمة|القسم|الجزء|الدرس|الهدف|شرح|التحليل|التطبيق|المعنى|الاستخدام|ملاحظات|تدريب المحادثة|التدريب على الكلام|التحدث|المحادثة)(?:\s*[:：-].*|\s*$)/i.test(cleanHeading);
   const titleLike = cleanHeading.length <= 85 && cleanHeading.split(/\s+/).length <= 10
     && !/[.!?؟،,؛;:]/.test(cleanHeading) && /^[A-ZÄÖÜẞ#0-9]/.test(cleanHeading);
   return /^#{1,6}\s+/.test(firstLine) || detectSectionKind(firstLine) !== null || numberedHeading || labeledHeading
@@ -278,11 +279,59 @@ function getDelimitedRows(rawText) {
   return rows;
 }
 
+function extractSentenceAnalysisParts(rawText, sourceStart) {
+  const labels = [
+    { type: "sentence", label: "الجملة الألمانية", pattern: /^(?:الجملة(?:\s+الألمانية)?|النص الألماني|Originalsatz|Ausgangssatz)\s*[:：]\s*/i },
+    { type: "translation", label: "الترجمة", pattern: /^(?:الترجمة|ترجمة الجملة|المعنى|Übersetzung|Bedeutung)\s*[:：]\s*/i },
+    { type: "analysis", label: "التحليل", pattern: /^(?:التحليل|تحليل الجملة|شرح الجملة|Analyse|Erklärung)\s*[:：]\s*/i },
+    { type: "structure", label: "تركيب الجملة", pattern: /^(?:تقسيم الجملة|تركيب الجملة|Satzbau|Aufbau)\s*[:：]\s*/i },
+    { type: "vocabulary", label: "شرح الكلمات", pattern: /^(?:الكلمات|شرح الكلمات|المفردات|Wortschatz|Wort für Wort)\s*[:：]\s*/i },
+    { type: "grammar", label: "القاعدة", pattern: /^(?:القاعدة|القواعد|Grammatik|Regel)\s*[:：]\s*/i },
+    { type: "note", label: "ملاحظة", pattern: /^(?:ملاحظة|تنبيه|Hinweis|Merke)\s*[:：]\s*/i }
+  ];
+  const lines = [];
+  let cursor = 0;
+  rawText.split(/\r\n|\n|\r/).forEach((text) => {
+    const lineStart = cursor;
+    const lineEnd = lineStart + text.length;
+    const match = labels.map((item) => ({ item, match: text.match(item.pattern) })).find((entry) => entry.match);
+    lines.push({ text, start: lineStart, end: lineEnd, match });
+    cursor = lineEnd + (rawText.slice(lineEnd, lineEnd + 2) === "\r\n" ? 2 : rawText[lineEnd] === "\n" || rawText[lineEnd] === "\r" ? 1 : 0);
+  });
+
+  const parts = [];
+  let active = null;
+  const flush = (end) => {
+    if (!active) return;
+    const localEnd = Math.max(active.start, end);
+    parts.push({
+      type: active.type,
+      label: active.label,
+      sourceStart: sourceStart + active.start,
+      sourceEnd: sourceStart + localEnd,
+      sourceText: rawText.slice(active.start, localEnd)
+    });
+    active = null;
+  };
+
+  lines.forEach((line) => {
+    if (line.match) {
+      flush(line.start);
+      active = { type: line.match.item.type, label: line.match.item.label, start: line.start };
+    } else if (!active) {
+      active = { type: "unlabeled", label: "محتوى غير معنْون", start: line.start };
+    }
+  });
+  flush(rawText.length);
+  return parts.length ? parts : [{ type: "unlabeled", label: "محتوى غير معنْون", sourceStart, sourceEnd: sourceStart + rawText.length, sourceText: rawText }];
+}
+
 function classifySourceBlock(rawText, sectionKind) {
   const lines = rawText.split(/\r\n|\n|\r/).filter((line) => line.trim());
   const firstLine = lines[0]?.trim() || "";
   if (!firstLine) return { type: "paragraph", confidence: "low", tableRows: null };
-  if (isSourceHeading(rawText, sectionKind)) return { type: "heading", confidence: "explicit", tableRows: null };
+  if (isSourceHeading(rawText, sectionKind)) return { type: "heading", confidence: "explicit", tableRows: null, parts: null };
+  if (sectionKind === "sentence-analysis") return { type: "sentence-analysis", confidence: "section", tableRows: null, parts: extractSentenceAnalysisParts(rawText, 0) };
 
   const tableRows = getDelimitedRows(rawText);
   if (tableRows) return { type: sectionKind === "vocabulary" ? "vocabulary-table" : "table", confidence: "explicit", tableRows };
@@ -381,6 +430,7 @@ async function buildStructuredContent(source, onProgress = () => {}) {
     if (end <= start && !text) return;
     blocks.push({ id: "block-" + start, type, category: sectionKind || "general", sectionKind: sectionKind || "general",
       confidence: classification.confidence || "low", tableRows: classification.tableRows || null,
+      parts: classification.parts || null,
       sourceStart: start, sourceEnd: end, sourceText: text, approved: false });
   }
   function flushPending() {
@@ -401,7 +451,7 @@ async function buildStructuredContent(source, onProgress = () => {}) {
     } else if (isSourceHeading(line.text, activeSection)) {
       flushPending();
       const sectionKind = detectSectionKind(line.text);
-      const headingKind = sectionKind || (/^satz\s*\d+/i.test(trimmed) ? "examples" : null);
+      const headingKind = sectionKind || (/^satz\s*\d+/i.test(trimmed) ? "sentence-analysis" : null);
       if (headingKind) activeSection = headingKind;
       else if (/^\d{1,2}[.)]/.test(trimmed)) activeSection = null;
       addBlock("heading", line.start, line.contentEnd, line.text, headingKind || activeSection, { confidence: "explicit" });
@@ -425,7 +475,7 @@ function renderStructuredContent(blocks, approved = false) {
   structuredBlockList.replaceChildren();
   const visibleBlocks = blocks.filter((block) => block.type !== "separator");
   const labels = {
-    heading: "عنوان قسم", paragraph: "نص عادي", list: "قائمة", table: "جدول",
+    heading: "عنوان قسم", paragraph: "نص عادي", list: "قائمة", table: "جدول", "sentence-analysis": "تحليل جملة",
     "vocabulary-table": "جدول مفردات", "vocabulary-list": "قائمة مفردات", "vocabulary-entry": "مفردات",
     "grammar-rule": "شرح قاعدة", "grammar-list": "نقاط القاعدة", dialogue: "حوار",
     exercise: "تمرين / سؤال", example: "مثال", "phrase-list": "عبارات وتعبيرات"
@@ -451,7 +501,22 @@ function renderStructuredContent(blocks, approved = false) {
     content.className = "structured-block-source";
     content.textContent = block.sourceText;
 
-    if (Array.isArray(block.tableRows) && block.tableRows.length) {
+    if (Array.isArray(block.parts) && block.parts.length > 1) {
+      const partsContainer = document.createElement("div");
+      partsContainer.className = "structured-block-parts";
+      block.parts.forEach((part) => {
+        const partElement = document.createElement("section");
+        partElement.className = "structured-block-part structured-block-part-" + part.type;
+        const partLabel = document.createElement("strong");
+        partLabel.textContent = part.label;
+        const partText = document.createElement("pre");
+        partText.className = "structured-block-source";
+        partText.textContent = part.sourceText;
+        partElement.append(partLabel, partText);
+        partsContainer.append(partElement);
+      });
+      card.append(heading, partsContainer);
+    } else if (Array.isArray(block.tableRows) && block.tableRows.length) {
       const table = document.createElement("table");
       table.className = "structured-source-table";
       const tableHead = document.createElement("thead");
