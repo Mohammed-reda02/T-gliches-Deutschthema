@@ -815,6 +815,10 @@ async function deleteSavedProject(id) {
   try {
     await removeProject(id);
     if (currentProjectId === id) {
+      organizationRunId += 1;
+      organizeContentButton.disabled = false;
+      organizationProgress.hidden = true;
+      openPreviewButton.disabled = true;
       currentProjectId = null;
       currentStructuredContent = [];
       proposedStructuredContent = [];
