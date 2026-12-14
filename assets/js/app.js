@@ -252,8 +252,15 @@ function detectSectionKind(rawText) {
 function isSourceHeading(rawText) {
   const firstLine = rawText.split(/\r\n|\n|\r/).find((line) => line.trim())?.trim() || "";
   if (!firstLine) return false;
+  const cleanHeading = firstLine.replace(/^#{1,6}\s*/, "").replace(/\*\*/g, "").trim();
+  const numberedHeading = /^\d{1,2}[.)]\s+\S/.test(cleanHeading)
+    && cleanHeading.length <= 100
+    && !/[.!?؟]$/.test(cleanHeading);
+  const labeledHeading = /^(?:satz\s*\d+|teil\s*\d+|abschnitt\s*\d+|study\s*days?|progress|speaking practice|lernziel|ziel|zusammenfassung|ملخص|تدريب المحادثة|التدريب على الكلام)(?:\s*[:：-]|\s*$)/i.test(cleanHeading);
   return /^#{1,6}\s+/.test(firstLine)
     || detectSectionKind(firstLine) !== null
+    || numberedHeading
+    || labeledHeading
     || (/^[^.!?؟]{2,65}$/.test(firstLine) && firstLine === firstLine.toLocaleUpperCase("de-DE"));
 }
 
@@ -502,6 +509,18 @@ function invalidateStructuredContent() {
   structuredStatus.textContent = "اتغير النص الأصلي؛ أعد اقتراح التنظيم لمطابقة النسخة الحالية.";
 }
 
+function proposeStructureFromSource() {
+  if (!sourceInput.value.trim()) {
+    proposedStructuredContent = [];
+    structuredPanel.hidden = true;
+    acceptStructureButton.hidden = true;
+    return;
+  }
+  currentStructuredContent = [];
+  proposedStructuredContent = buildStructuredContent(sourceInput.value);
+  renderStructuredContent(proposedStructuredContent, false);
+}
+
 function parseLessonHeader(source) {
   const header = source.split(/\r\n|\n|\r/).find((line) => line.trim())?.trim() || "";
   if (!header || !/(?:اليوم\s*رقم|Day\s*\d)/i.test(header)) return null;
@@ -557,7 +576,14 @@ function renderPreview() {
   const title = titleInput.value.trim() || details?.title || "Untitled lesson";
   previewTitle.textContent = title;
   renderPreviewMetadata(details);
-  previewContent.textContent = sourceInput.value;
+  const visibleBlocks = currentStructuredContent.length ? currentStructuredContent : proposedStructuredContent;
+  if (visibleBlocks.length && structuredBlockList.children.length) {
+    previewContent.replaceChildren(...Array.from(structuredBlockList.children, (block) => block.cloneNode(true)));
+    previewContent.classList.add("has-structured-content");
+  } else {
+    previewContent.classList.remove("has-structured-content");
+    previewContent.textContent = sourceInput.value;
+  }
 
   if (!sourceInput.value) {
     const emptyMessage = document.createElement("p");
@@ -717,7 +743,7 @@ async function openSavedProject(id) {
     currentStructuredContent = Array.isArray(project.structuredContent) ? project.structuredContent : [];
     proposedStructuredContent = [];
     if (currentStructuredContent.length) renderStructuredContent(currentStructuredContent, true);
-    else structuredPanel.hidden = true;
+    else proposeStructureFromSource();
     hasUnsavedChanges = false;
     updateCurrentProjectLabel(project);
     saveFeedback.textContent = "";
@@ -789,8 +815,8 @@ organizeContentButton.addEventListener("click", () => {
     acceptStructureButton.hidden = true;
     return;
   }
-  proposedStructuredContent = buildStructuredContent(sourceInput.value);
-  renderStructuredContent(proposedStructuredContent, false);
+  proposeStructureFromSource();
+  renderPreview();
 });
 
 acceptStructureButton.addEventListener("click", () => {
@@ -798,6 +824,7 @@ acceptStructureButton.addEventListener("click", () => {
   currentStructuredContent = proposedStructuredContent.map((block) => ({ ...block, approved: true }));
   proposedStructuredContent = [];
   renderStructuredContent(currentStructuredContent, true);
+  renderPreview();
   markDirty();
   structuredStatus.textContent += " اضغط «حفظ المشروع» للاحتفاظ بالتنظيم على جهازك.";
 });
@@ -810,6 +837,7 @@ titleInput.addEventListener("input", () => {
 sourceInput.addEventListener("input", () => {
   invalidateStructuredContent();
   syncDetectedLessonTitle();
+  proposeStructureFromSource();
   renderPreview();
   markDirty();
 });
@@ -843,8 +871,7 @@ openTextFile.addEventListener("change", async (event) => {
     syncDetectedLessonTitle(true);
     currentStructuredContent = [];
     proposedStructuredContent = [];
-    structuredPanel.hidden = true;
-    acceptStructureButton.hidden = true;
+    proposeStructureFromSource();
     currentProjectId = null;
     hasUnsavedChanges = true;
     updateCurrentProjectLabel(null);
