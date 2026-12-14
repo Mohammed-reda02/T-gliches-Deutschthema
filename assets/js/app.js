@@ -253,12 +253,12 @@ function detectSectionKind(rawText) {
   return sections.find((section) => section.pattern.test(normalized))?.kind || null;
 }
 
-function isSourceHeading(rawText) {
+function isSourceHeading(rawText, sectionKind = null) {
   const firstLine = rawText.split(/\r\n|\n|\r/).find((line) => line.trim())?.trim() || "";
   if (!firstLine) return false;
   const cleanHeading = firstLine.replace(/^#{1,6}\s*/, "").replace(/\*\*/g, "").trim();
   const numberedHeading = /^\d{1,2}[.)]\s+\S/.test(cleanHeading) && cleanHeading.length <= 120 && !/[.!?؟]$/.test(cleanHeading);
-  const labeledHeading = /^(?:satz\s*\d+(?:\s*[:：-].*)?|teil\s*\d+(?:\s*[:：-].*)?|abschnitt\s*\d+|study\s*days?|progress|speaking practice|lernziel|ziel|zusammenfassung|einleitung|inhalt|wortschatz|vokabeln|grammatik|grammatische regeln|dialoge?|gespräche?|übungen|aufgaben|quiz|fragen|redemittel|beispiele?|übersetzung|ملخص|مقدمة|المحتويات|المفردات|القواعد|الحوارات|الحوار|التمارين|التدريبات|الأسئلة|العبارات|الأمثلة|الترجمة|تدريب المحادثة|التدريب على الكلام|التحدث|المحادثة)(?:\s*[:：-].*|\s*$)/i.test(cleanHeading);
+  const labeledHeading = /^(?:satz\s*\d+(?:\s*[:：-].*)?|teil\s*\d+(?:\s*[:：-].*)?|abschnitt\s*\d+|study\s*days?|progress|speaking practice|lernziel|ziel|zusammenfassung|einleitung|inhalt|wortschatz|vokabeln|grammatik|grammatische regeln|dialoge?|gespräche?|übungen|aufgaben|quiz|fragen|redemittel|beispiele?|übersetzung|ملخص|مقدمة|المحتويات|المفردات|القواعد|الحوارات|الحوار|التمارين|التدريبات|الأسئلة|العبارات|الأمثلة|الترجمة|القسم|الجزء|الدرس|الهدف|شرح|التحليل|التطبيق|المعنى|الاستخدام|ملاحظات|تدريب المحادثة|التدريب على الكلام|التحدث|المحادثة)(?:\s*[:：-].*|\s*$)/i.test(cleanHeading);
   const titleLike = cleanHeading.length <= 85 && cleanHeading.split(/\s+/).length <= 10
     && !/[.!?؟،,؛;:]/.test(cleanHeading) && /^[A-ZÄÖÜẞ#0-9]/.test(cleanHeading);
   return /^#{1,6}\s+/.test(firstLine) || detectSectionKind(firstLine) !== null || numberedHeading || labeledHeading
@@ -281,7 +281,7 @@ function classifySourceBlock(rawText, sectionKind) {
   const lines = rawText.split(/\r\n|\n|\r/).filter((line) => line.trim());
   const firstLine = lines[0]?.trim() || "";
   if (!firstLine) return { type: "paragraph", confidence: "low", tableRows: null };
-  if (isSourceHeading(rawText)) return { type: "heading", confidence: "explicit", tableRows: null };
+  if (isSourceHeading(rawText, sectionKind)) return { type: "heading", confidence: "explicit", tableRows: null };
 
   const tableRows = getDelimitedRows(rawText);
   if (tableRows) return { type: sectionKind === "vocabulary" ? "vocabulary-table" : "table", confidence: "explicit", tableRows };
@@ -397,12 +397,12 @@ async function buildStructuredContent(source, onProgress = () => {}) {
     if (!trimmed) {
       flushPending();
       if (line.end > line.start) addBlock("separator", line.start, line.end, source.slice(line.start, line.end));
-    } else if (isSourceHeading(line.text)) {
+    } else if (isSourceHeading(line.text, activeSection)) {
       flushPending();
       const sectionKind = detectSectionKind(line.text);
       if (sectionKind) activeSection = sectionKind;
       else if (/^\d{1,2}[.)]/.test(trimmed)) activeSection = null;
-      addBlock("heading", line.start, line.contentEnd, line.text, sectionKind || activeSection, { confidence: "explicit" });
+      addBlock("heading", line.start, line.contentEnd, line.text, headingKind || activeSection, { confidence: "explicit" });
       if (line.end > line.contentEnd) addBlock("separator", line.contentEnd, line.end, source.slice(line.contentEnd, line.end));
     } else {
       if (pendingStart === null) pendingStart = line.start;
