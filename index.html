@@ -29,7 +29,22 @@
     <section class="intro">
       <p class="eyebrow">LEARN · ORGANIZE · REVIEW</p>
       <h1>حوّل محتوى دروسك لمساحة مذاكرة منظمة</h1>
-      <p class="intro-copy">ابدأ بلصق المحتوى الألماني أو افتح ملفًا نصيًا. راجعه على الموقع، وبعد ما تخلص اختار بنفسك حفظ PDF.</p>
+      <p class="intro-copy">أنشئ مشروعًا لكل درس، واحفظه على جهازك، وافتحه وقت ما تحب. راجع المحتوى على الموقع، وبعد ما تخلص اختار بنفسك حفظ PDF.</p>
+    </section>
+
+    <section class="dashboard panel" aria-labelledby="dashboardTitle">
+      <div class="dashboard-heading">
+        <div>
+          <p class="eyebrow">YOUR WORKSPACE</p>
+          <h2 id="dashboardTitle">مشاريعك</h2>
+          <p class="dashboard-description">المشاريع محفوظة على نفس المتصفح والجهاز.</p>
+        </div>
+        <button class="button button-primary" id="newProject" type="button">＋ مشروع جديد</button>
+      </div>
+      <div class="project-list" id="projectList" aria-live="polite">
+        <p class="project-empty">جاري تحميل مشاريعك...</p>
+      </div>
+      <p class="storage-note" id="storageStatus" role="status">جاري تجهيز التخزين المحلي...</p>
     </section>
 
     <section class="editor-layout" aria-label="محرر ومعاينة المحتوى">
@@ -39,10 +54,14 @@
             <p class="eyebrow">01 · SOURCE</p>
             <h2>المحتوى الأصلي</h2>
           </div>
-          <label class="button button-outline file-button" for="openTextFile">فتح ملف</label>
-          <input id="openTextFile" class="visually-hidden" type="file" accept=".txt,.md,.text,text/plain,text/markdown">
+          <div class="source-actions">
+            <label class="button button-outline file-button" for="openTextFile">فتح ملف</label>
+            <input id="openTextFile" class="visually-hidden" type="file" accept=".txt,.md,.text,text/plain,text/markdown">
+            <button class="button button-save" id="saveProject" type="button">حفظ المشروع</button>
+          </div>
         </div>
 
+        <p class="current-project" id="currentProjectLabel">مشروع جديد · لم يتم الحفظ بعد</p>
         <label class="field-label" for="documentTitle">عنوان الدرس</label>
         <input id="documentTitle" class="title-input" type="text" value="Kapitel 1 – Hallo und guten Tag" autocomplete="off">
 
@@ -52,6 +71,7 @@
           <span id="characterCount">0 حرف</span>
           <span>المحتوى لا يُعاد صياغته</span>
         </div>
+        <p class="save-feedback" id="saveFeedback" role="status" aria-live="polite"></p>
       </section>
 
       <section class="panel preview-panel">
@@ -83,14 +103,6 @@
           </button>
         </div>
       </section>
-    </section>
-
-    <section class="next-step panel">
-      <div class="next-step-icon" aria-hidden="true">✦</div>
-      <div>
-        <h2>الخطوة التالية</h2>
-        <p>إضافة لوحة المشاريع المحفوظة محليًا، بحيث تقدر تفتح أي مشروع وتكمل تعديله من داخل الموقع أو التطبيق.</p>
-      </div>
     </section>
   </main>
 
