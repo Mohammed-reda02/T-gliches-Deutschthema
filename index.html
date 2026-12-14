@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4A1521">
+  <meta name="description" content="نظّم مواد تعلم الألمانية وراجعها واحفظها PDF وقت ما تحب.">
+  <title>Deutsch Study Studio</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Deutsch Study Studio">
+      <span class="brand-mark" aria-hidden="true">D</span>
+      <span class="brand-copy">
+        <strong>Deutsch Study Studio</strong>
+        <small>مساحة تنظيم ومراجعة دروس الألماني</small>
+      </span>
+    </a>
+    <div class="topbar-actions">
+      <button class="button button-quiet install-button" id="installApp" type="button" hidden>تثبيت التطبيق</button>
+      <span class="offline-status" id="connectionStatus">متصل</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="intro">
+      <p class="eyebrow">LEARN · ORGANIZE · REVIEW</p>
+      <h1>حوّل محتوى دروسك لمساحة مذاكرة منظمة</h1>
+      <p class="intro-copy">ابدأ بلصق المحتوى الألماني أو افتح ملفًا نصيًا. راجعه على الموقع، وبعد ما تخلص اختار بنفسك حفظ PDF.</p>
+    </section>
+
+    <section class="editor-layout" aria-label="محرر ومعاينة المحتوى">
+      <section class="panel source-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">01 · SOURCE</p>
+            <h2>المحتوى الأصلي</h2>
+          </div>
+          <label class="button button-outline file-button" for="openTextFile">فتح ملف</label>
+          <input id="openTextFile" class="visually-hidden" type="file" accept=".txt,.md,.text,text/plain,text/markdown">
+        </div>
+
+        <label class="field-label" for="documentTitle">عنوان الدرس</label>
+        <input id="documentTitle" class="title-input" type="text" value="Kapitel 1 – Hallo und guten Tag" autocomplete="off">
+
+        <label class="field-label" for="sourceText">النص</label>
+        <textarea id="sourceText" class="source-input" spellcheck="false" placeholder="الصق محتوى الدرس هنا...&#10;&#10;يمكنك كتابة الألماني والعربي والإنجليزي معًا. النص الأصلي سيظل محفوظًا كما أدخلته."></textarea>
+        <div class="source-footer">
+          <span id="characterCount">0 حرف</span>
+          <span>المحتوى لا يُعاد صياغته</span>
+        </div>
+      </section>
+
+      <section class="panel preview-panel">
+        <div class="panel-heading preview-heading">
+          <div>
+            <p class="eyebrow">02 · PREVIEW</p>
+            <h2>المعاينة</h2>
+          </div>
+          <div class="view-switch" role="group" aria-label="طريقة عرض المعاينة">
+            <button class="view-button is-active" id="continuousView" type="button" aria-pressed="true">عرض متصل</button>
+            <button class="view-button" id="pagesView" type="button" aria-pressed="false">عرض الصفحات</button>
+          </div>
+        </div>
+
+        <div class="preview-note" id="previewModeNote">عرض متصل للقراءة بدون فواصل صفحات.</div>
+        <article class="document-preview preview-continuous" id="documentPreview">
+          <p class="preview-kicker">DEUTSCH STUDY STUDIO</p>
+          <h2 id="previewTitle">Kapitel 1 – Hallo und guten Tag</h2>
+          <div class="preview-content" id="previewContent">
+            <p class="empty-state">المعاينة هتظهر هنا بمجرد ما تضيف محتوى الدرس.</p>
+          </div>
+        </article>
+
+        <div class="preview-actions">
+          <span class="preview-hint">المعاينة لا تبدأ تصديرًا تلقائيًا.</span>
+          <button class="button button-primary" id="savePdf" type="button">
+            <span aria-hidden="true">↓</span>
+            حفظ PDF
+          </button>
+        </div>
+      </section>
+    </section>
+
+    <section class="next-step panel">
+      <div class="next-step-icon" aria-hidden="true">✦</div>
+      <div>
+        <h2>الخطوة التالية</h2>
+        <p>إضافة لوحة المشاريع المحفوظة محليًا، بحيث تقدر تفتح أي مشروع وتكمل تعديله من داخل الموقع أو التطبيق.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">Deutsch Study Studio <span>·</span> Your learning material, organized your way.</footer>
+  <script src="./assets/js/app.js" defer></script>
+</body>
+</html>
