@@ -81,57 +81,111 @@ function createPage(title, details, number) {
   return page;
 }
 
+function getContentDirection(text, preferred = "auto") {
+  if (preferred === "ltr" || preferred === "rtl") return preferred;
+  const firstStrong = String(text || "").match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]|[A-Za-z\u00C0-\u024F]/u)?.[0] || "";
+  return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/u.test(firstStrong) ? "rtl" : "ltr";
+}
+
+function splitSentenceForDisplay(text) {
+  const value = String(text || "").trim();
+  if (!value) return [];
+  const separator = /\s+(?:und|aber|oder|denn|weil|dass|obwohl|während|nachdem|bevor|wenn|als|damit|sodass|sondern)\s+|[,;:]/giu;
+  const segments = [];
+  let cursor = 0;
+  for (const match of value.matchAll(separator)) {
+    const index = match.index ?? 0;
+    const before = value.slice(cursor, index).trim();
+    if (before) segments.push({ text: before, kind: "phrase" });
+    const connector = match[0].trim();
+    if (connector) segments.push({ text: connector, kind: "connector" });
+    cursor = index + match[0].length;
+  }
+  const tail = value.slice(cursor).trim();
+  if (tail) segments.push({ text: tail, kind: "phrase" });
+  return segments.length > 1 ? segments : [];
+}
+
 function createBlockElement(block) {
   if (block.type === "heading") {
     const heading = document.createElement("h2");
     heading.className = "paper-section-heading";
     heading.textContent = block.sourceText;
+    heading.dir = getContentDirection(block.sourceText);
     return heading;
   }
-
   const section = document.createElement("section");
   section.className = "paper-block paper-block-" + (block.type || "paragraph");
   const meta = document.createElement("div");
   meta.className = "paper-block-meta";
   const type = document.createElement("span");
-  type.textContent = blockLabels[block.type] || "محتوى";
+  type.textContent = blockLabels[block.type] || (block.type === "sentence-analysis" ? "تحليل جملة" : "محتوى");
   const category = document.createElement("span");
   category.textContent = categoryLabels[block.category] || categoryLabels.general;
   meta.append(type, category);
   section.append(meta);
-
-  if (Array.isArray(block.tableRows) && block.tableRows.length) {
+  if (Array.isArray(block.parts) && block.parts.length) {
+    const parts = document.createElement("div");
+    parts.className = "paper-analysis-parts";
+    block.parts.forEach((part) => {
+      const partElement = document.createElement("section");
+      partElement.className = "paper-analysis-part paper-analysis-part-" + part.type;
+      const label = document.createElement("h3");
+      label.className = "paper-analysis-label";
+      label.textContent = part.label || "جزء من التحليل";
+      const value = part.contentText ?? part.sourceText ?? "";
+      const content = document.createElement("div");
+      content.className = "paper-block-content";
+      content.textContent = value;
+      content.dir = getContentDirection(value, part.type === "sentence" ? "ltr" : part.type === "translation" ? "rtl" : "auto");
+      partElement.append(label, content);
+      if (part.type === "sentence") {
+        const segments = splitSentenceForDisplay(value);
+        if (segments.length) {
+          const group = document.createElement("div");
+          group.className = "paper-sentence-segments";
+          const caption = document.createElement("p");
+          caption.className = "paper-sentence-segments-caption";
+          caption.textContent = "تقسيم بصري حسب الروابط وعلامات الترقيم";
+          group.append(caption);
+          segments.forEach((segment) => {
+            const chip = document.createElement("span");
+            chip.className = "paper-sentence-segment paper-sentence-segment-" + segment.kind;
+            chip.dir = "ltr";
+            chip.textContent = segment.text;
+            group.append(chip);
+          });
+          partElement.append(group);
+        }
+      }
+      parts.append(partElement);
+    });
+    section.append(parts);
+  } else if (Array.isArray(block.tableRows) && block.tableRows.length) {
     const table = document.createElement("table");
     table.className = "paper-table";
     const head = document.createElement("thead");
     const body = document.createElement("tbody");
     const headerRow = document.createElement("tr");
     block.tableRows[0].forEach((value) => {
-      const cell = document.createElement("th");
-      cell.textContent = value;
-      headerRow.append(cell);
+      const cell = document.createElement("th"); cell.textContent = value; cell.dir = "auto"; headerRow.append(cell);
     });
     head.append(headerRow);
     block.tableRows.slice(1).forEach((row) => {
       const tr = document.createElement("tr");
-      row.forEach((value) => {
-        const cell = document.createElement("td");
-        cell.textContent = value;
-        tr.append(cell);
-      });
+      row.forEach((value) => { const cell = document.createElement("td"); cell.textContent = value; cell.dir = "auto"; tr.append(cell); });
       body.append(tr);
     });
-    table.append(head, body);
-    section.append(table);
+    table.append(head, body); section.append(table);
   } else {
     const content = document.createElement("div");
     content.className = "paper-block-content";
     content.textContent = block.sourceText || "";
+    content.dir = "auto";
     section.append(content);
   }
   return section;
 }
-
 function splitLongBlock(block) {
   const text = block.sourceText || "";
   if (text.length <= 1700 || !["paragraph", "grammar-rule", "dialogue", "example"].includes(block.type)) return [block];
