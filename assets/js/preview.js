@@ -300,19 +300,28 @@ function paginate(payload) {
   const blocks = (payload.blocks || []).filter((block) => block.type !== "separator");
   const expandedBlocks = blocks.flatMap(splitLongBlock);
 
-  expandedBlocks.forEach((block) => {
-    const element = createBlockElement(block);
-    const body = currentPage.querySelector(".paper-body");
-    body.append(element);
+  for (let index = 0; index < expandedBlocks.length; index += 1) {
+    const block = expandedBlocks[index];
+    const elements = [createBlockElement(block)];
 
-    if (hasOverflow(currentPage) && body.children.length > 1) {
-      body.removeChild(element);
+    // Keep a section heading attached to the first content block that follows it.
+    if (block.type === "heading" && expandedBlocks[index + 1] && expandedBlocks[index + 1].type !== "heading") {
+      elements.push(createBlockElement(expandedBlocks[index + 1]));
+      index += 1;
+    }
+
+    let body = currentPage.querySelector(".paper-body");
+    elements.forEach((element) => body.append(element));
+
+    if (hasOverflow(currentPage) && body.children.length > elements.length) {
+      elements.forEach((element) => element.remove());
       currentPage = createPage(payload.title, payload.details, pages.length + 1);
       measureStage.append(currentPage);
       pages.push(currentPage);
-      currentPage.querySelector(".paper-body").append(element);
+      body = currentPage.querySelector(".paper-body");
+      elements.forEach((element) => body.append(element));
     }
-  });
+  }
 
   pages.forEach((page, index) => {
     page.querySelector(".paper-page-number").textContent = String(index + 1);
