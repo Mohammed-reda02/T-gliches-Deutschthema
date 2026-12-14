@@ -11,6 +11,8 @@ A local-first German learning material organizer and PDF study studio.
 - Explicit **Save PDF** action; it opens the browser print dialog only when clicked.
 - Arabic RTL and German/English LTR support.
 - Local projects dashboard: create, save, reopen, and delete projects.
+- Lightweight interface transitions and skeleton loading placeholders for project and preview loading.
+- Motion respects the system-level reduced-motion preference.
 - Project data is stored in IndexedDB on the current browser/device.
 - Original text is stored as `originalContent`, separately from structured content and optional enhancements.
 
