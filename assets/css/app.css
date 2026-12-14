@@ -370,7 +370,8 @@ button { cursor: pointer; }
 :root[data-theme="dark"] .next-step h2,
 :root[data-theme="dark"] .dashboard-heading h2,
 :root[data-theme="dark"] .document-preview > h2 { color: #F8EDF0; }
-:root[data-theme="dark"] .eyebrow { color: var(--gold); }
+:root[data-theme="dark"] .eyebrow,
+:root[data-theme="dark"] .preview-kicker { color: var(--gold); }
 :root[data-theme="dark"] .document-preview { border-color: var(--border); }
 :root[data-theme="dark"] .button-outline { color: var(--text); background: var(--surface); }
 :root[data-theme="dark"] .button-save { color: var(--text); border-color: var(--border); background: var(--surface-soft); }
