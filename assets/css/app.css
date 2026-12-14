@@ -476,3 +476,7 @@ html, body, .topbar, .workspace, .panel, .dashboard, .project-card,
 .structured-source-table th, .structured-source-table td { padding: 8px 10px; border: 1px solid var(--border); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
 .structured-source-table th { color: var(--brand); background: var(--surface-soft); font-weight: 800; }
 :root[data-theme="dark"] .structured-source-table th { color: var(--text); background: var(--surface-hover); }
+
+@media print {
+  .content-engine-toolbar, .structured-panel { display: none !important; }
+}
