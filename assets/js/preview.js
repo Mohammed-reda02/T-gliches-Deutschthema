@@ -107,16 +107,16 @@ function splitSentenceForDisplay(text) {
 }
 
 function getDisplayLines(text) {
-  return String(text || "").split(/\\r\\n|\\n|\\r/).map((line) => line.trim()).filter(Boolean);
+  return String(text || "").split(/\r\n|\n|\r/).map((line) => line.trim()).filter(Boolean);
 }
 
 function getVocabularyPair(text) {
-  const match = String(text || "").trim().match(/^(.+?)\\s*(?:→|::|\\s[–—-]\\s|\\t|\\|)\\s*(.+)$/u);
+  const match = String(text || "").trim().match(/^(.+?)\s*(?:→|::|\s[–—-]\s|\t|\|)\s*(.+)$/u);
   return match ? [match[1].trim(), match[2].trim()] : null;
 }
 
 function getDialogueLine(text) {
-  const match = String(text || "").trim().match(/^([\\p{L}][\\p{L}\\s.'’-]{0,28}):\\s*(.+)$/u);
+  const match = String(text || "").trim().match(/^([\p{L}][\p{L}\s.'’-]{0,28}):\s*(.+)$/u);
   return match ? [match[1].trim(), match[2].trim()] : null;
 }
 
