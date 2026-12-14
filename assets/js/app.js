@@ -296,6 +296,60 @@ function classifySourceBlock(rawText, sectionKind) {
   return { type: "paragraph", confidence: "low", tableRows: null };
 }
 
+function mergeAdjacentVocabularyRows(blocks, source) {
+  const merged = [];
+  for (let index = 0; index < blocks.length; index += 1) {
+    const first = blocks[index];
+    const delimiter = first.type === "vocabulary-entry"
+      ? (first.sourceText.includes("|") ? "|" : first.sourceText.includes("\t") ? "\t" : null)
+      : null;
+    if (first.category !== "vocabulary" || !delimiter) {
+      merged.push(first);
+      continue;
+    }
+
+    const entries = [first];
+    let cursor = index + 1;
+    while (cursor < blocks.length) {
+      while (cursor < blocks.length && blocks[cursor].type === "separator") cursor += 1;
+      const candidate = blocks[cursor];
+      if (!candidate || candidate.type !== "vocabulary-entry" || candidate.category !== "vocabulary") break;
+      const candidateDelimiter = candidate.sourceText.includes("|") ? "|" : candidate.sourceText.includes("\t") ? "\t" : null;
+      if (candidateDelimiter !== delimiter) break;
+      entries.push(candidate);
+      cursor += 1;
+    }
+
+    if (entries.length < 2) {
+      merged.push(first);
+      continue;
+    }
+
+    const rows = entries.map((entry) => entry.sourceText.trim()
+      .replace(/^\|/, "")
+      .replace(/\|$/, "")
+      .split(delimiter)
+      .map((cell) => cell.trim()));
+    if (rows.some((row) => row.length !== rows[0].length)) {
+      merged.push(first);
+      continue;
+    }
+
+    const last = entries[entries.length - 1];
+    merged.push({
+      ...first,
+      id: "block-" + first.sourceStart,
+      type: "vocabulary-table",
+      confidence: "likely",
+      tableRows: rows,
+      sourceEnd: last.sourceEnd,
+      sourceText: source.slice(first.sourceStart, last.sourceEnd)
+    });
+    index = cursor - 1;
+  }
+  return merged;
+}
+
 function buildStructuredContent(source) {
   const blocks = [];
   const separatorPattern = /(?:\r\n|\n|\r){2,}/g;
@@ -343,7 +397,7 @@ function buildStructuredContent(source) {
       approved: false
     });
   }
-  return blocks;
+  return mergeAdjacentVocabularyRows(blocks, source);
 }
 
 function renderStructuredContent(blocks, approved = false) {
