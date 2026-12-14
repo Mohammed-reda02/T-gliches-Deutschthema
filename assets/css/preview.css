@@ -1,0 +1,67 @@
+.preview-page-body { min-height: 100vh; }
+.preview-topbar { position: sticky; top: 0; z-index: 5; }
+.preview-workspace { width: min(100% - 40px, 1120px); margin: 28px auto 56px; }
+.preview-toolbar { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
+.preview-toolbar h1 { margin: 0; color: var(--brand); font-size: 24px; }
+.preview-toolbar p:last-child { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+.pagination-controls { display: flex; align-items: center; gap: 10px; }
+.pagination-controls span { min-width: 54px; color: var(--muted); text-align: center; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pagination-controls button:disabled { opacity: .45; cursor: not-allowed; }
+.pages-root { display: grid; justify-items: center; gap: 20px; }
+.paper {
+  width: 210mm;
+  height: 297mm;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 15mm 16mm 12mm;
+  overflow: hidden;
+  background: #FFF;
+  color: #242124;
+  box-shadow: 0 8px 30px rgba(20, 10, 12, .14);
+  direction: rtl;
+}
+.paper:not(.is-current) { display: none; }
+.paper-header { flex: 0 0 auto; padding-bottom: 7mm; border-bottom: 1px solid #E8DDE0; }
+.paper-kicker { margin: 0 0 3mm; color: #8A5B65; font-size: 8pt; font-weight: 800; letter-spacing: .13em; direction: ltr; text-align: left; }
+.paper-title { margin: 0; color: #4A1521; font-size: 21pt; line-height: 1.35; overflow-wrap: anywhere; }
+.paper-meta { margin: 3mm 0 0; color: #6D6265; font-size: 9pt; line-height: 1.7; }
+.paper-body { flex: 1 1 auto; min-height: 0; height: 0; padding-top: 7mm; overflow: hidden; display: flex; flex-direction: column; gap: 4mm; }
+.paper-section-heading { flex: 0 0 auto; margin: 2mm 0 0; padding: 2.5mm 3mm; border-inline-start: 3px solid #B78B53; border-radius: 2mm; background: #F7F1F1; color: #4A1521; font-size: 13pt; line-height: 1.5; break-after: avoid; }
+.paper-block { flex: 0 0 auto; min-width: 0; padding: 3mm; border: 1px solid #E9E0E2; border-radius: 2mm; break-inside: avoid; }
+.paper-block-meta { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 2mm; color: #8B777C; font-size: 7.5pt; }
+.paper-block-content { color: #292326; font-size: 10.5pt; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.paper-block-grammar-rule { border-inline-start: 3px solid #7D4652; }
+.paper-block-dialogue, .paper-block-example { border-inline-start: 3px solid #B78B53; }
+.paper-block-exercise { border-inline-start: 3px solid #8D6A78; }
+.paper-table { width: 100%; border-collapse: collapse; color: #292326; font-size: 9pt; line-height: 1.6; }
+.paper-table th, .paper-table td { padding: 2.2mm; border: 1px solid #DCCFD2; text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+.paper-table th { color: #4A1521; background: #F5ECEE; font-weight: 800; }
+.paper-footer { flex: 0 0 auto; display: flex; justify-content: space-between; padding-top: 4mm; border-top: 1px solid #E8DDE0; color: #8B777C; font-size: 8pt; }
+.measure-stage { position: fixed; inset-inline-start: -10000px; top: 0; width: 210mm; visibility: hidden; pointer-events: none; }
+.preview-load-error { max-width: 700px; margin: 40px auto; padding: 22px; border: 1px solid var(--border); border-radius: 14px; color: var(--muted); background: var(--surface); line-height: 1.9; text-align: center; }
+@media (max-width: 760px) {
+  .preview-workspace { width: min(100% - 24px, 1120px); margin-top: 20px; }
+  .preview-toolbar { align-items: stretch; flex-direction: column; }
+  .pagination-controls { justify-content: space-between; }
+  .paper { width: min(100%, 210mm); height: auto; min-height: 297mm; padding: 22px 18px 18px; }
+  .paper-body { height: auto; min-height: 220mm; overflow: visible; }
+  .measure-stage { width: 210mm; }
+}
+@media print {
+  @page { size: A4; margin: 0; }
+  html, body { margin: 0 !important; padding: 0 !important; background: #FFF !important; }
+  .preview-topbar, .preview-toolbar, .measure-stage { display: none !important; }
+  .preview-workspace { width: auto; margin: 0; padding: 0; }
+  .pages-root { display: block; }
+  .paper, .paper:not(.is-current) {
+    display: flex !important;
+    width: 210mm;
+    height: 297mm;
+    margin: 0;
+    box-shadow: none;
+    page-break-after: always;
+    break-after: page;
+  }
+  .paper:last-child { page-break-after: auto; break-after: auto; }
+}
