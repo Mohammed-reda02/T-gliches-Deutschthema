@@ -232,6 +232,7 @@ function showProjectListSkeleton() {
 
 function detectSectionKind(rawText) {
   const heading = rawText.split(/\r\n|\n|\r/).find((line) => line.trim())?.trim() || "";
+  if (/^(?:beispiel(?:e)?|example|مثال|أمثلة)\s*[:：]\s*\S/i.test(heading)) return null;
   const normalized = heading.replace(/^#{1,6}\s*/, "").replace(/[:：]\s*$/, "").toLocaleLowerCase();
   const sections = [
     { kind: "grammar", pattern: /^(?:grammatik|grammar|grammatische regeln|القواعد|النحو)(?:\b|(?=\s|$))/i },
