@@ -245,7 +245,7 @@ function detectSectionKind(rawText) {
     { kind: "dialogue", pattern: /^(?:dialog(?:e)?|gespräch(?:e)?|conversation(?:s)?|الحوارات|حوارات|الحوار|حوار|المحادثة|محادثة)(?:\b|(?=\s|$))/i },
     { kind: "exercises", pattern: /^(?:übungen|aufgaben|exercise(?:s)?|quiz|fragen|التمارين|تمارين|التدريبات|تدريبات|الأسئلة|أسئلة)(?:\b|(?=\s|$))/i },
     { kind: "phrases", pattern: /^(?:redemittel|ausdrücke|useful phrases|العبارات|عبارات|التعبيرات|تعبيرات)(?:\b|(?=\s|$))/i },
-    { kind: "sentence-analysis", pattern: /^(?:satzanalyse|sentence analysis|sentence breakdown|تحليل الجمل|تحليل الجملة|شرح الجمل|تفكيك الجمل)(?:\b|(?=\s|$))/i },
+    { kind: "sentence-analysis", pattern: /^(?:satzanalyse|sentence analysis|sentence breakdown|تحليل الجمل|شرح الجمل|تفكيك الجمل)(?:\b|(?=\s|$))/i },
     { kind: "examples", pattern: /^(?:beispiele?|examples|الأمثلة|أمثلة)(?:\b|(?=\s|$))/i },
     { kind: "translation", pattern: /^(?:übersetzung|translation|الترجمة|ترجمة)(?:\b|(?=\s|$))/i },
     { kind: "topics", pattern: /^(?:themen?|topics?|الموضوعات|موضوعات|الموضوع|موضوع)(?:\b|(?=\s|$))/i },
@@ -258,9 +258,10 @@ function isSourceHeading(rawText, sectionKind = null) {
   const firstLine = rawText.split(/\r\n|\n|\r/).find((line) => line.trim())?.trim() || "";
   if (!firstLine) return false;
   const cleanHeading = firstLine.replace(/^#{1,6}\s*/, "").replace(/\*\*/g, "").trim();
+  if (sectionKind === "sentence-analysis" && /^(?:الجملة(?:\s+الألمانية)?|النص الألماني|الترجمة|ترجمة الجملة|المعنى|التحليل|تحليل الجملة|شرح الجملة|تقسيم الجملة|تركيب الجملة|الكلمات|شرح الكلمات|المفردات|القاعدة|القواعد|ملاحظة|تنبيه|Originalsatz|Ausgangssatz|Übersetzung|Bedeutung|Analyse|Erklärung|Satzbau|Aufbau|Wortschatz|Wort für Wort|Grammatik|Regel|Hinweis|Merke)\s*[:：]/i.test(cleanHeading)) return false;
   const numberedListEntry = ["vocabulary", "phrases"].includes(sectionKind) && /(?:\s[–—-]\s|→|\||\t)/.test(cleanHeading);
   const numberedHeading = /^\d{1,2}[.)]\s+\S/.test(cleanHeading) && cleanHeading.length <= 120 && !/[.!?؟]$/.test(cleanHeading) && !numberedListEntry;
-  const labeledHeading = /^(?:satz\s*\d+|satzanalyse|sentence analysis|sentence breakdown|تحليل الجمل|تحليل الجملة|شرح الجمل|تفكيك الجمل|الجملة الألمانية|ترجمة الجملة(?:\s*[:：-].*)?|teil\s*\d+(?:\s*[:：-].*)?|abschnitt\s*\d+|study\s*days?|progress|speaking practice|lernziel|ziel|zusammenfassung|einleitung|inhalt|wortschatz|vokabeln|grammatik|grammatische regeln|dialoge?|gespräche?|übungen|aufgaben|quiz|fragen|redemittel|beispiele?|übersetzung|ملخص|مقدمة|المحتويات|المفردات|القواعد|الحوارات|الحوار|التمارين|التدريبات|الأسئلة|العبارات|الأمثلة|الترجمة|القسم|الجزء|الدرس|الهدف|شرح|التحليل|التطبيق|المعنى|الاستخدام|ملاحظات|تدريب المحادثة|التدريب على الكلام|التحدث|المحادثة)(?:\s*[:：-].*|\s*$)/i.test(cleanHeading);
+  const labeledHeading = /^(?:satz\s*\d+|satzanalyse|sentence analysis|sentence breakdown|تحليل الجمل|شرح الجمل|تفكيك الجمل(?:\s*[:：-].*)?|teil\s*\d+(?:\s*[:：-].*)?|abschnitt\s*\d+|study\s*days?|progress|speaking practice|lernziel|ziel|zusammenfassung|einleitung|inhalt|wortschatz|vokabeln|grammatik|grammatische regeln|dialoge?|gespräche?|übungen|aufgaben|quiz|fragen|redemittel|beispiele?|übersetzung|ملخص|مقدمة|المحتويات|المفردات|القواعد|الحوارات|الحوار|التمارين|التدريبات|الأسئلة|العبارات|الأمثلة|الترجمة|القسم|الجزء|الدرس|الهدف|شرح|التحليل|التطبيق|المعنى|الاستخدام|ملاحظات|تدريب المحادثة|التدريب على الكلام|التحدث|المحادثة)(?:\s*[:：-].*|\s*$)/i.test(cleanHeading);
   const titleLike = cleanHeading.length <= 85 && cleanHeading.split(/\s+/).length <= 10
     && !/[.!?؟،,؛;:]/.test(cleanHeading) && /^[A-ZÄÖÜẞ#0-9]/.test(cleanHeading);
   return /^#{1,6}\s+/.test(firstLine) || detectSectionKind(firstLine) !== null || numberedHeading || labeledHeading
@@ -326,12 +327,12 @@ function extractSentenceAnalysisParts(rawText, sourceStart) {
   return parts.length ? parts : [{ type: "unlabeled", label: "محتوى غير معنْون", sourceStart, sourceEnd: sourceStart + rawText.length, sourceText: rawText }];
 }
 
-function classifySourceBlock(rawText, sectionKind) {
+function classifySourceBlock(rawText, sectionKind, sourceStart = 0) {
   const lines = rawText.split(/\r\n|\n|\r/).filter((line) => line.trim());
   const firstLine = lines[0]?.trim() || "";
   if (!firstLine) return { type: "paragraph", confidence: "low", tableRows: null };
   if (isSourceHeading(rawText, sectionKind)) return { type: "heading", confidence: "explicit", tableRows: null, parts: null };
-  if (sectionKind === "sentence-analysis") return { type: "sentence-analysis", confidence: "section", tableRows: null, parts: extractSentenceAnalysisParts(rawText, 0) };
+  if (sectionKind === "sentence-analysis") return { type: "sentence-analysis", confidence: "section", tableRows: null, parts: extractSentenceAnalysisParts(rawText, sourceStart) };
 
   const tableRows = getDelimitedRows(rawText);
   if (tableRows) return { type: sectionKind === "vocabulary" ? "vocabulary-table" : "table", confidence: "explicit", tableRows };
@@ -437,7 +438,7 @@ async function buildStructuredContent(source, onProgress = () => {}) {
     if (pendingStart === null) return;
     const rawText = source.slice(pendingStart, pendingEnd);
     const detectedKind = detectSectionKind(rawText);
-    const classification = classifySourceBlock(rawText, activeSection);
+    const classification = classifySourceBlock(rawText, activeSection, pendingStart);
     addBlock(classification.type, pendingStart, pendingEnd, rawText, detectedKind || activeSection, classification);
     if (pendingLineEnd > pendingEnd) addBlock("separator", pendingEnd, pendingLineEnd, source.slice(pendingEnd, pendingLineEnd), activeSection);
     pendingStart = null; pendingEnd = null; pendingLineEnd = null;
