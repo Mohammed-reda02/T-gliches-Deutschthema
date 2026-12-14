@@ -426,12 +426,15 @@ async function buildStructuredContent(source, onProgress = () => {}) {
     cursor = lineEnd;
   }
 
-  let activeSection = null, pendingStart = null, pendingEnd = null, pendingLineEnd = null;
+  let activeSection = null, activeSentenceUnitId = null, activeSentenceUnitTitle = null;
+  let pendingStart = null, pendingEnd = null, pendingLineEnd = null;
   function addBlock(type, start, end, text, sectionKind = activeSection, classification = {}) {
     if (end <= start && !text) return;
     blocks.push({ id: "block-" + start, type, category: sectionKind || "general", sectionKind: sectionKind || "general",
       confidence: classification.confidence || "low", tableRows: classification.tableRows || null,
       parts: classification.parts || null,
+      sentenceUnitId: activeSentenceUnitId,
+      sentenceUnitTitle: activeSentenceUnitTitle,
       sourceStart: start, sourceEnd: end, sourceText: text, approved: false });
   }
   function flushPending() {
@@ -439,7 +442,8 @@ async function buildStructuredContent(source, onProgress = () => {}) {
     const rawText = source.slice(pendingStart, pendingEnd);
     const detectedKind = detectSectionKind(rawText);
     const classification = classifySourceBlock(rawText, activeSection, pendingStart);
-    addBlock(classification.type, pendingStart, pendingEnd, rawText, detectedKind || activeSection, classification);
+    const blockCategory = activeSection === "sentence-analysis" ? activeSection : detectedKind || activeSection;
+    addBlock(classification.type, pendingStart, pendingEnd, rawText, blockCategory, classification);
     if (pendingLineEnd > pendingEnd) addBlock("separator", pendingEnd, pendingLineEnd, source.slice(pendingEnd, pendingLineEnd), activeSection);
     pendingStart = null; pendingEnd = null; pendingLineEnd = null;
   }
@@ -455,6 +459,16 @@ async function buildStructuredContent(source, onProgress = () => {}) {
       const headingKind = sectionKind || (/^satz\s*\d+/i.test(trimmed) ? "sentence-analysis" : null);
       if (headingKind) activeSection = headingKind;
       else if (/^\d{1,2}[.)]/.test(trimmed)) activeSection = null;
+      if (/^satz\s*\d+/i.test(trimmed)) {
+        activeSentenceUnitId = "sentence-unit-" + line.start;
+        activeSentenceUnitTitle = trimmed;
+      } else if (headingKind !== "sentence-analysis") {
+        activeSentenceUnitId = null;
+        activeSentenceUnitTitle = null;
+      } else if (headingKind === "sentence-analysis") {
+        activeSentenceUnitId = null;
+        activeSentenceUnitTitle = null;
+      }
       addBlock("heading", line.start, line.contentEnd, line.text, headingKind || activeSection, { confidence: "explicit" });
       if (line.end > line.contentEnd) addBlock("separator", line.contentEnd, line.end, source.slice(line.contentEnd, line.end));
     } else {
@@ -502,7 +516,14 @@ function renderStructuredContent(blocks, approved = false) {
     content.className = "structured-block-source";
     content.textContent = block.sourceText;
 
-    if (Array.isArray(block.parts) && block.parts.length > 1) {
+    if (block.sentenceUnitTitle) {
+      const sentenceUnit = document.createElement("span");
+      sentenceUnit.className = "structured-block-sentence-unit";
+      sentenceUnit.textContent = block.sentenceUnitTitle;
+      heading.append(sentenceUnit);
+    }
+
+    if (Array.isArray(block.parts) && block.parts.length > 0) {
       const partsContainer = document.createElement("div");
       partsContainer.className = "structured-block-parts";
       block.parts.forEach((part) => {
