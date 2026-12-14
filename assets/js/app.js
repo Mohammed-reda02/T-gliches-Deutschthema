@@ -356,47 +356,71 @@ function buildStructuredContent(source) {
   let cursor = 0;
   let match;
   let activeSection = null;
-  while ((match = separatorPattern.exec(source)) !== null) {
-    if (match.index > cursor) {
-      const rawText = source.slice(cursor, match.index);
-      const sectionKind = detectSectionKind(rawText);
-      const classification = classifySourceBlock(rawText, activeSection);
-      if (classification.type === "heading") activeSection = sectionKind;
+
+  function appendTextBlock(rawText, sourceStart) {
+    if (!rawText) return;
+    const firstBreak = /\r\n|\n|\r/.exec(rawText);
+    const firstLine = firstBreak ? rawText.slice(0, firstBreak.index) : rawText;
+    if (firstBreak && isSourceHeading(firstLine)) {
+      const sectionKind = detectSectionKind(firstLine);
+      const headingEnd = sourceStart + firstLine.length;
       blocks.push({
-        id: `block-${cursor}`,
-        type: classification.type,
-        category: sectionKind || activeSection || "general",
-        sectionKind: sectionKind || activeSection || "general",
-        confidence: classification.confidence,
-        tableRows: classification.tableRows,
-        sourceStart: cursor,
-        sourceEnd: match.index,
-        sourceText: rawText,
+        id: "block-" + sourceStart,
+        type: "heading",
+        category: sectionKind || "general",
+        sectionKind: sectionKind || "general",
+        confidence: "explicit",
+        tableRows: null,
+        sourceStart,
+        sourceEnd: headingEnd,
+        sourceText: firstLine,
         approved: false
       });
+      const separatorEnd = headingEnd + firstBreak[0].length;
+      blocks.push({
+        id: "block-" + headingEnd,
+        type: "separator",
+        sourceStart: headingEnd,
+        sourceEnd: separatorEnd,
+        sourceText: firstBreak[0],
+        approved: false
+      });
+      activeSection = sectionKind;
+      appendTextBlock(rawText.slice(firstBreak.index + firstBreak[0].length), separatorEnd);
+      return;
     }
-    const separatorEnd = match.index + match[0].length;
-    blocks.push({ id: `block-${match.index}`, type: "separator", sourceStart: match.index, sourceEnd: separatorEnd, sourceText: match[0], approved: false });
-    cursor = separatorEnd;
-  }
-  if (cursor < source.length) {
-    const rawText = source.slice(cursor);
+
     const sectionKind = detectSectionKind(rawText);
     const classification = classifySourceBlock(rawText, activeSection);
     if (classification.type === "heading") activeSection = sectionKind;
     blocks.push({
-      id: `block-${cursor}`,
+      id: "block-" + sourceStart,
       type: classification.type,
       category: sectionKind || activeSection || "general",
       sectionKind: sectionKind || activeSection || "general",
       confidence: classification.confidence,
       tableRows: classification.tableRows,
-      sourceStart: cursor,
-      sourceEnd: source.length,
+      sourceStart,
+      sourceEnd: sourceStart + rawText.length,
       sourceText: rawText,
       approved: false
     });
   }
+
+  while ((match = separatorPattern.exec(source)) !== null) {
+    if (match.index > cursor) appendTextBlock(source.slice(cursor, match.index), cursor);
+    const separatorEnd = match.index + match[0].length;
+    blocks.push({
+      id: "block-" + match.index,
+      type: "separator",
+      sourceStart: match.index,
+      sourceEnd: separatorEnd,
+      sourceText: match[0],
+      approved: false
+    });
+    cursor = separatorEnd;
+  }
+  if (cursor < source.length) appendTextBlock(source.slice(cursor), cursor);
   return mergeAdjacentVocabularyRows(blocks, source);
 }
 
