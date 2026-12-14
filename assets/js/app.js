@@ -365,11 +365,10 @@ function getDisplayLines(text) {
 }
 
 function getVocabularyPair(text) {
-  const match = String(text || "").trim().match(/^(.+?)\s*(?:→|::|\s[–—-]\s|\t|\|)\s*(.+)$/u);
+  const line = String(text || "").trim().replace(/^(?:[-*•]|\d+[.)])\s+/, "");
+  const match = line.match(/^(.+?)\s*(?:→|::|\s[–—-]\s|\s=\s|\t|\|)\s*(.+)$/u);
   return match ? [match[1].trim(), match[2].trim()] : null;
-}
-
-function getDialogueLine(text) {
+}function getDialogueLine(text) {
   const match = String(text || "").trim().match(/^([\p{L}][\p{L}\s.'’-]{0,28}):\s*(.+)$/u);
   return match ? [match[1].trim(), match[2].trim()] : null;
 }
