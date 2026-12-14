@@ -8,6 +8,7 @@
   --preview-bg: #FFFFFF;
   --preview-text: #2B0B13;
   --muted-soft: #9B8D90;
+  --placeholder: #A99B9E;
   --surface-hover: #F0DDE1;
   --gold-ink: #78551E;
   --gold-soft: #FFF3D8;
@@ -138,7 +139,7 @@ button { cursor: pointer; }
   font-size: 14px;
 }
 .title-input:focus, .source-input:focus { border-color: var(--brand-soft); box-shadow: 0 0 0 3px rgba(107, 52, 64, .1); }
-.source-input::placeholder { color: #A99B9E; }
+.source-input::placeholder { color: var(--placeholder); }
 .source-footer { display: flex; justify-content: space-between; gap: 10px; margin-top: 9px; color: var(--muted); font-size: 11px; }
 
 .button {
@@ -175,7 +176,7 @@ button { cursor: pointer; }
   overflow-wrap: anywhere;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: #FFF;
+  background: var(--preview-bg);
   color: var(--preview-text);
 }
 .preview-kicker { margin: 0 0 12px; color: var(--brand-soft); font-size: 9px; font-weight: 800; letter-spacing: .15em; }
@@ -244,6 +245,7 @@ button { cursor: pointer; }
   --preview-bg: #1B1014;
   --preview-text: #F2E7EA;
   --muted-soft: #B8A5AA;
+  --placeholder: #B8A5AA;
   --surface-hover: #493039;
   --gold-ink: #E2B25B;
   --gold-soft: #3A2D18;
