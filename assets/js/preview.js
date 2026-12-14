@@ -1,0 +1,249 @@
+const pagesRoot = document.querySelector("#pagesRoot");
+const measureStage = document.querySelector("#measureStage");
+const previewStatus = document.querySelector("#previewStatus");
+const pageCounter = document.querySelector("#pageCounter");
+const previousPageButton = document.querySelector("#previousPage");
+const nextPageButton = document.querySelector("#nextPage");
+const savePdfButton = document.querySelector("#savePdf");
+const backButton = document.querySelector("#backToEditor");
+
+let pages = [];
+let activePage = 0;
+
+const blockLabels = {
+  heading: "عنوان قسم",
+  paragraph: "نص",
+  list: "قائمة",
+  table: "جدول",
+  "vocabulary-table": "جدول مفردات",
+  "vocabulary-list": "قائمة مفردات",
+  "vocabulary-entry": "مفردات",
+  "grammar-rule": "شرح قاعدة",
+  "grammar-list": "نقاط القاعدة",
+  dialogue: "حوار",
+  exercise: "تمرين",
+  example: "مثال",
+  "phrase-list": "عبارات وتعبيرات"
+};
+
+const categoryLabels = {
+  grammar: "القواعد",
+  vocabulary: "المفردات",
+  dialogue: "الحوارات",
+  exercises: "التمارين",
+  phrases: "عبارات التواصل",
+  examples: "الأمثلة",
+  translation: "الترجمة",
+  topics: "الموضوع",
+  lesson: "الدرس",
+  general: "عام"
+};
+
+function createPage(title, details, number) {
+  const page = document.createElement("article");
+  page.className = "paper";
+  const header = document.createElement("header");
+  header.className = "paper-header";
+  const kicker = document.createElement("p");
+  kicker.className = "paper-kicker";
+  kicker.textContent = "DEUTSCH STUDY STUDIO";
+  const heading = document.createElement("h1");
+  heading.className = "paper-title";
+  heading.textContent = title;
+  header.append(kicker, heading);
+
+  if (details) {
+    const metadata = [];
+    if (details.day) metadata.push("اليوم " + details.day);
+    if (details.level) metadata.push(details.level);
+    if (details.chapter) metadata.push(details.chapter);
+    if (details.topic) metadata.push("موضوع الدرس: " + details.topic);
+    if (metadata.length) {
+      const meta = document.createElement("p");
+      meta.className = "paper-meta";
+      meta.textContent = metadata.join("  ·  ");
+      header.append(meta);
+    }
+  }
+
+  const body = document.createElement("div");
+  body.className = "paper-body";
+  const footer = document.createElement("footer");
+  footer.className = "paper-footer";
+  const footerLabel = document.createElement("span");
+  footerLabel.textContent = "Deutsch Study Studio";
+  const pageNumber = document.createElement("span");
+  pageNumber.className = "paper-page-number";
+  pageNumber.textContent = String(number);
+  footer.append(footerLabel, pageNumber);
+  page.append(header, body, footer);
+  page.dataset.pageNumber = String(number);
+  return page;
+}
+
+function createBlockElement(block) {
+  if (block.type === "heading") {
+    const heading = document.createElement("h2");
+    heading.className = "paper-section-heading";
+    heading.textContent = block.sourceText;
+    return heading;
+  }
+
+  const section = document.createElement("section");
+  section.className = "paper-block paper-block-" + (block.type || "paragraph");
+  const meta = document.createElement("div");
+  meta.className = "paper-block-meta";
+  const type = document.createElement("span");
+  type.textContent = blockLabels[block.type] || "محتوى";
+  const category = document.createElement("span");
+  category.textContent = categoryLabels[block.category] || categoryLabels.general;
+  meta.append(type, category);
+  section.append(meta);
+
+  if (Array.isArray(block.tableRows) && block.tableRows.length) {
+    const table = document.createElement("table");
+    table.className = "paper-table";
+    const head = document.createElement("thead");
+    const body = document.createElement("tbody");
+    const headerRow = document.createElement("tr");
+    block.tableRows[0].forEach((value) => {
+      const cell = document.createElement("th");
+      cell.textContent = value;
+      headerRow.append(cell);
+    });
+    head.append(headerRow);
+    block.tableRows.slice(1).forEach((row) => {
+      const tr = document.createElement("tr");
+      row.forEach((value) => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        tr.append(cell);
+      });
+      body.append(tr);
+    });
+    table.append(head, body);
+    section.append(table);
+  } else {
+    const content = document.createElement("div");
+    content.className = "paper-block-content";
+    content.textContent = block.sourceText || "";
+    section.append(content);
+  }
+  return section;
+}
+
+function splitLongBlock(block) {
+  const text = block.sourceText || "";
+  if (text.length <= 1700 || !["paragraph", "grammar-rule", "dialogue", "example"].includes(block.type)) return [block];
+  const pieces = [];
+  let start = 0;
+  while (start < text.length) {
+    let end = Math.min(start + 1450, text.length);
+    if (end < text.length) {
+      const boundary = text.lastIndexOf(" ", end);
+      const lineBoundary = text.lastIndexOf("\n", end);
+      end = Math.max(boundary, lineBoundary) > start + 700 ? Math.max(boundary, lineBoundary) + 1 : end;
+    }
+    pieces.push({ ...block, sourceText: text.slice(start, end), tableRows: null });
+    start = end;
+  }
+  return pieces;
+}
+
+function hasOverflow(page) {
+  const body = page.querySelector(".paper-body");
+  return body.scrollHeight > body.clientHeight + 2;
+}
+
+function updatePageControls() {
+  const total = Math.max(pages.length, 1);
+  pageCounter.textContent = (activePage + 1) + " / " + total;
+  previousPageButton.disabled = activePage <= 0;
+  nextPageButton.disabled = activePage >= total - 1;
+  pages.forEach((page, index) => page.classList.toggle("is-current", index === activePage));
+}
+
+function paginate(payload) {
+  pagesRoot.replaceChildren();
+  measureStage.replaceChildren();
+  pages = [];
+  activePage = 0;
+
+  let currentPage = createPage(payload.title, payload.details, 1);
+  measureStage.append(currentPage);
+  pages.push(currentPage);
+
+  const blocks = (payload.blocks || []).filter((block) => block.type !== "separator");
+  const expandedBlocks = blocks.flatMap(splitLongBlock);
+
+  expandedBlocks.forEach((block) => {
+    const element = createBlockElement(block);
+    const body = currentPage.querySelector(".paper-body");
+    body.append(element);
+
+    if (hasOverflow(currentPage) && body.children.length > 1) {
+      body.removeChild(element);
+      currentPage = createPage(payload.title, payload.details, pages.length + 1);
+      measureStage.append(currentPage);
+      pages.push(currentPage);
+      currentPage.querySelector(".paper-body").append(element);
+    }
+  });
+
+  pages.forEach((page, index) => {
+    page.querySelector(".paper-page-number").textContent = String(index + 1);
+    pagesRoot.append(page);
+  });
+  measureStage.replaceChildren();
+  updatePageControls();
+  previewStatus.textContent = pages.length === 1
+    ? "دي الصفحة الأولى والوحيدة حاليًا. زر PDF هيحفظ المستند كاملًا."
+    : "المعاينة بتعرض صفحة واحدة كل مرة. استخدم السابق والتالي للتنقل، والطباعة تشمل كل الصفحات.";
+}
+
+function showLoadError(message) {
+  previewStatus.textContent = message;
+  const note = document.createElement("p");
+  note.className = "preview-load-error";
+  note.textContent = message;
+  pagesRoot.replaceChildren(note);
+}
+
+previousPageButton.addEventListener("click", () => {
+  if (activePage > 0) {
+    activePage -= 1;
+    updatePageControls();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+});
+
+nextPageButton.addEventListener("click", () => {
+  if (activePage < pages.length - 1) {
+    activePage += 1;
+    updatePageControls();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+});
+
+savePdfButton.addEventListener("click", () => window.print());
+backButton.addEventListener("click", () => {
+  if (window.opener && !window.opener.closed) window.close();
+  else window.location.href = "./";
+});
+
+try {
+  const rawPayload = sessionStorage.getItem("dss-preview-payload");
+  if (!rawPayload) {
+    showLoadError("مش لاقيين بيانات المعاينة. ارجع للمحرر، ونظّم المحتوى، وبعدها افتح المعاينة من جديد.");
+  } else {
+    const payload = JSON.parse(rawPayload);
+    if (!Array.isArray(payload.blocks) || !payload.blocks.length) {
+      showLoadError("المحتوى لسه متقسمش. ارجع للمحرر وابدأ تنظيم المحتوى الأول.");
+    } else {
+      paginate(payload);
+    }
+  }
+} catch (error) {
+  console.error("Preview initialization failed:", error);
+  showLoadError("حصلت مشكلة أثناء تجهيز المعاينة. ارجع للمحرر وحاول مرة تانية.");
+}
