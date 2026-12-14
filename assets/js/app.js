@@ -477,6 +477,7 @@ async function initializeApp() {
   } catch (error) {
     console.error("Local database initialization failed:", error);
     storageStatus.textContent = "التخزين المحلي غير متاح في هذا المتصفح أو السياق الحالي. افتح الموقع عبر HTTPS أو localhost.";
+    projectList.setAttribute("aria-busy", "false");
     projectList.replaceChildren();
     const message = document.createElement("p");
     message.className = "project-empty";
