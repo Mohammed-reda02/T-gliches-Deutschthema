@@ -259,7 +259,12 @@ function isSourceHeading(rawText, sectionKind = null) {
   if (!firstLine) return false;
   const cleanHeading = firstLine.replace(/^#{1,6}\s*/, "").replace(/\*\*/g, "").trim();
   if (sectionKind === "sentence-analysis" && /^(?:الجملة(?:\s+الألمانية)?|النص الألماني|الترجمة|ترجمة الجملة|المعنى|التحليل|تحليل الجملة|شرح الجملة|تقسيم الجملة|تركيب الجملة|الكلمات|شرح الكلمات|المفردات|القاعدة|القواعد|ملاحظة|تنبيه|Originalsatz|Ausgangssatz|Übersetzung|Bedeutung|Analyse|Erklärung|Satzbau|Aufbau|Wortschatz|Wort für Wort|Grammatik|Regel|Hinweis|Merke)\s*[:：]/i.test(cleanHeading)) return false;
-  const numberedListEntry = ["vocabulary", "phrases"].includes(sectionKind) && /(?:\s[–—-]\s|→|\||\t)/.test(cleanHeading);
+  if (sectionKind === "sentence-analysis") {
+    if (/^satz\\s*\\d+\\b/i.test(cleanHeading)) return true;
+    if (/^(?:الجملة(?:\\s+الألمانية)?|النص الألماني|الترجمة|ترجمة الجملة|المعنى|التحليل|تحليل الجملة|شرح الجملة|تقسيم الجملة|تركيب الجملة|الكلمات|شرح الكلمات|المفردات|القاعدة|القواعد|ملاحظة|تنبيه|Originalsatz|Ausgangssatz|Übersetzung|Bedeutung|Analyse|Erklärung|Satzbau|Aufbau|Wortschatz|Wort für Wort|Grammatik|Regel|Hinweis|Merke)\\s*[:：]/i.test(cleanHeading)) return false;
+    return /^#{1,6}\\s+/.test(firstLine);
+  }
+    const numberedListEntry = ["vocabulary", "phrases"].includes(sectionKind) && /(?:\s[–—-]\s|→|\||\t)/.test(cleanHeading);
   const numberedHeading = /^\d{1,2}[.)]\s+\S/.test(cleanHeading) && cleanHeading.length <= 120 && !/[.!?؟]$/.test(cleanHeading) && !numberedListEntry;
   const labeledHeading = /^(?:satz\s*\d+|satzanalyse|sentence analysis|sentence breakdown|تحليل الجمل|شرح الجمل|تفكيك الجمل(?:\s*[:：-].*)?|teil\s*\d+(?:\s*[:：-].*)?|abschnitt\s*\d+|study\s*days?|progress|speaking practice|lernziel|ziel|zusammenfassung|einleitung|inhalt|wortschatz|vokabeln|grammatik|grammatische regeln|dialoge?|gespräche?|übungen|aufgaben|quiz|fragen|redemittel|beispiele?|übersetzung|ملخص|مقدمة|المحتويات|المفردات|القواعد|الحوارات|الحوار|التمارين|التدريبات|الأسئلة|العبارات|الأمثلة|الترجمة|القسم|الجزء|الدرس|الهدف|شرح|التحليل|التطبيق|المعنى|الاستخدام|ملاحظات|تدريب المحادثة|التدريب على الكلام|التحدث|المحادثة)(?:\s*[:：-].*|\s*$)/i.test(cleanHeading);
   const titleLike = cleanHeading.length <= 85 && cleanHeading.split(/\s+/).length <= 10
