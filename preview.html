@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4A1521">
+  <meta name="description" content="معاينة منظمة لمحتوى درس الألماني.">
+  <title>معاينة الدرس · Deutsch Study Studio</title>
+  <script>
+    (() => {
+      let mode = "system";
+      try { mode = localStorage.getItem("dss-theme-mode") || "system"; } catch {}
+      const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = mode === "system" ? (dark ? "dark" : "light") : mode;
+    })();
+  </script>
+  <link rel="stylesheet" href="./assets/css/app.css">
+  <link rel="stylesheet" href="./assets/css/preview.css">
+</head>
+<body class="preview-page-body">
+  <header class="topbar preview-topbar">
+    <a class="brand" href="./" aria-label="Deutsch Study Studio">
+      <span class="brand-mark" aria-hidden="true">D</span>
+      <span class="brand-copy"><strong>Deutsch Study Studio</strong><small>معاينة المستند</small></span>
+    </a>
+    <div class="topbar-actions">
+      <button class="button button-quiet" id="backToEditor" type="button">العودة للمحرر</button>
+      <button class="button button-primary" id="savePdf" type="button">حفظ PDF</button>
+    </div>
+  </header>
+
+  <main class="preview-workspace">
+    <section class="preview-toolbar">
+      <div>
+        <p class="eyebrow">DOCUMENT PREVIEW</p>
+        <h1>معاينة الدرس</h1>
+        <p id="previewStatus" role="status">جاري تجهيز صفحات المستند...</p>
+      </div>
+      <div class="pagination-controls" aria-label="التنقل بين صفحات المعاينة">
+        <button class="button button-outline" id="previousPage" type="button" disabled>السابق</button>
+        <span id="pageCounter" aria-live="polite">1 / 1</span>
+        <button class="button button-outline" id="nextPage" type="button" disabled>التالي</button>
+      </div>
+    </section>
+    <div id="pagesRoot" class="pages-root" aria-live="polite"></div>
+    <div id="measureStage" class="measure-stage" aria-hidden="true"></div>
+  </main>
+
+  <script src="./assets/js/preview.js" defer></script>
+</body>
+</html>
