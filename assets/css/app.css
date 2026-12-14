@@ -487,3 +487,11 @@ html, body, .topbar, .workspace, .panel, .dashboard, .project-card,
 @media print {
   .content-engine-toolbar, .structured-panel { display: none !important; }
 }
+
+
+/* Deliberate content analysis progress */
+.organization-progress { margin: 12px 0 16px; }
+.organization-progress progress { display: block; width: 100%; height: 8px; accent-color: var(--brand); border: 0; border-radius: 999px; overflow: hidden; }
+.organization-progress progress[hidden] { display: none; }
+.organization-progress p { min-height: 20px; margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+#openPreview:disabled { opacity: .5; cursor: not-allowed; }
