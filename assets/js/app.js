@@ -234,15 +234,15 @@ function detectSectionKind(rawText) {
   const heading = rawText.split(/\r\n|\n|\r/).find((line) => line.trim())?.trim() || "";
   const normalized = heading.replace(/^#{1,6}\s*/, "").replace(/[:：]\s*$/, "").toLocaleLowerCase();
   const sections = [
-    { kind: "grammar", pattern: /^(?:grammatik|grammar|grammatische regeln|القواعد|النحو)\b/i },
-    { kind: "vocabulary", pattern: /^(?:wortschatz|vokabeln|vocabulary|neue wörter|المفردات|كلمات جديدة)\b/i },
-    { kind: "dialogue", pattern: /^(?:dialog(?:e)?|gespräch(?:e)?|conversation(?:s)?|حوارات|حوار|محادثة)\b/i },
-    { kind: "exercises", pattern: /^(?:übungen|aufgaben|exercise(?:s)?|quiz|fragen|تمارين|تدريبات|أسئلة)\b/i },
-    { kind: "phrases", pattern: /^(?:redemittel|ausdrücke|useful phrases|عبارات|تعبيرات)\b/i },
-    { kind: "examples", pattern: /^(?:beispiele?|examples|أمثلة)\b/i },
-    { kind: "translation", pattern: /^(?:übersetzung|translation|ترجمة)\b/i },
-    { kind: "topics", pattern: /^(?:themen?|topics?|موضوع|موضوعات)\b/i },
-    { kind: "lesson", pattern: /^(?:kapitel|lektion|teil|abschnitt|unit|lesson)\b/i }
+    { kind: "grammar", pattern: /^(?:grammatik|grammar|grammatische regeln|القواعد|النحو)(?:\\b|$)/i },
+    { kind: "vocabulary", pattern: /^(?:wortschatz|vokabeln|vocabulary|neue wörter|المفردات|كلمات جديدة)(?:\\b|$)/i },
+    { kind: "dialogue", pattern: /^(?:dialog(?:e)?|gespräch(?:e)?|conversation(?:s)?|حوارات|حوار|محادثة)(?:\\b|$)/i },
+    { kind: "exercises", pattern: /^(?:übungen|aufgaben|exercise(?:s)?|quiz|fragen|تمارين|تدريبات|أسئلة)(?:\\b|$)/i },
+    { kind: "phrases", pattern: /^(?:redemittel|ausdrücke|useful phrases|عبارات|تعبيرات)(?:\\b|$)/i },
+    { kind: "examples", pattern: /^(?:beispiele?|examples|أمثلة)(?:\\b|$)/i },
+    { kind: "translation", pattern: /^(?:übersetzung|translation|ترجمة)(?:\\b|$)/i },
+    { kind: "topics", pattern: /^(?:themen?|topics?|موضوع|موضوعات)(?:\\b|$)/i },
+    { kind: "lesson", pattern: /^(?:kapitel|lektion|teil|abschnitt|unit|lesson)(?:\\b|$)/i }
   ];
   return sections.find((section) => section.pattern.test(normalized))?.kind || null;
 }
@@ -262,7 +262,7 @@ function getDelimitedRows(rawText) {
   if (!delimiter) return null;
   const rows = lines
     .map((line) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split(delimiter).map((cell) => cell.trim()))
-    .filter((row) => row.some(Boolean));
+    .filter((row) => row.some(Boolean) && !row.every((cell) => /^:?-{3,}:?$/.test(cell)));
   if (rows.length < 2 || rows.some((row) => row.length !== rows[0].length)) return null;
   return rows;
 }
@@ -280,9 +280,9 @@ function classifySourceBlock(rawText, sectionKind) {
   const isList = lines.length > 1 && lines.every((line) => listPattern.test(line.trim()));
   const dialogueLines = lines.filter((line) => /^[\p{L}][\p{L}\s.'’-]{0,24}:\s+\S/u.test(line.trim()));
   const dialogueLike = dialogueLines.length >= 2 && dialogueLines.length / lines.length >= 0.6;
-  const exerciseLike = /^(?:frage|aufgabe|ergänze|verbinde|wähle|ordne|schreibe|beantworte|kreuze an|was\b|wer\b|wo\b|wie\b|warum\b|wann\b|welche?\b|markiere|أجب|اختر|أكمل|صل|رتب|السؤال|ما\b|من\b|أين\b|كيف\b)/i.test(firstLine)
+  const exerciseLike = /^(?:frage|aufgabe|ergänze|verbinde|wähle|ordne|schreibe|beantworte|kreuze an|was\b|wer\b|wo\b|wie\b|warum\b|wann\b|welche?\b|markiere|أجب|اختر|أكمل|صل|رتب|السؤال|ما|من|أين|كيف)(?:\b|(?=\s|$))/i.test(firstLine)
     || (lines.filter((line) => /[?؟]\s*$/.test(line.trim())).length >= 2 && sectionKind === "exercises");
-  const exampleLike = /^(?:beispiel(?:e)?|z\.\s*b\.|zum beispiel|example|e\.g\.|مثال|مثال على|أمثلة)\b/i.test(firstLine);
+  const exampleLike = /^(?:beispiel(?:e)?|z\.\s*b\.|zum beispiel|example|e\.g\.|مثال|مثال على|أمثلة)(?:\b|(?=\s|$))/i.test(firstLine);
   const bilingualEntry = lines.length >= 2 && lines.every((line) => /(?:\s[–—-]\s|::|→|\t|\|)/.test(line.trim()));
 
   if (dialogueLike || sectionKind === "dialogue") return { type: "dialogue", confidence: dialogueLike ? "likely" : "section", tableRows: null };
@@ -368,7 +368,9 @@ function renderStructuredContent(blocks, approved = false) {
     kind.textContent = labels[block.type] || "نص";
     const category = document.createElement("span");
     category.textContent = categoryLabels[block.category] || categoryLabels.general;
-    heading.append(kind, category);
+    const confidence = document.createElement("span");
+    confidence.textContent = ({ explicit: "واضح من النص", likely: "مرجح", section: "حسب عنوان القسم", low: "غير محدد" })[block.confidence] || "غير محدد";
+    heading.append(kind, category, confidence);
     const content = document.createElement("pre");
     content.className = "structured-block-source";
     content.textContent = block.sourceText;
