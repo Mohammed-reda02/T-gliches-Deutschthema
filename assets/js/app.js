@@ -482,7 +482,7 @@ function renderStructuredContent(blocks, approved = false) {
     exercise: "تمرين / سؤال", example: "مثال", "phrase-list": "عبارات وتعبيرات"
   };
   const categoryLabels = {
-    grammar: "القواعد", vocabulary: "المفردات", dialogue: "الحوارات", exercises: "التمارين",
+    grammar: "القواعد", vocabulary: "المفردات", dialogue: "الحوارات", exercises: "التمارين", "sentence-analysis": "تحليل الجمل",
     phrases: "عبارات التواصل", examples: "الأمثلة", translation: "الترجمة",
     topics: "الموضوع", lesson: "الدرس", general: "عام"
   };
