@@ -19,6 +19,7 @@ A local-first German learning material organizer and PDF study studio.
 - Project data is stored in IndexedDB on the current browser/device.
 - Original text is stored as `originalContent`, separately from structured content and optional enhancements.
 - Phase 2: local, deterministic recognition proposals for lesson headings, grammar, vocabulary, dialogues, exercises, examples, useful phrases, and delimited tables. Each block retains exact source offsets and original text.
+- Sentence-analysis foundation: recognizes `Satz 1`, `Satz 2`, and explicit Arabic/German labels for the original sentence, translation, analysis, structure, vocabulary, grammar, and notes. Each detected subpart keeps its original source range; unlabeled material remains unclassified rather than receiving invented explanations.
 - Users explicitly approve a proposed structure before it becomes part of the project's `structuredContent`; source text is never rewritten by this organizer.
 
 ## Run locally
