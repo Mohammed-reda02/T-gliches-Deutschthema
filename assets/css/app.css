@@ -280,3 +280,5 @@ button { cursor: pointer; }
   .button-save { color: #F8EDF0; border-color: var(--border); background: #3B2028; }
   .button-save:hover { background: #493039; }
 }
+
+@media print { .dashboard { display: none !important; } }
