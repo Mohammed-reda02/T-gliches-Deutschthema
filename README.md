@@ -2,19 +2,21 @@
 
 A local-first German learning material organizer and PDF study studio.
 
-## Current foundation
+## Implemented foundation
 
-- Responsive web app shell for desktop, tablet, and mobile.
-- Progressive Web App manifest and service worker for installability and app-shell caching.
-- Paste text or open a local `.txt` / `.md` file.
+- Responsive app shell for desktop, tablet, and mobile.
+- PWA manifest and service worker for installability and app-shell caching.
+- Paste lesson text or open a local `.txt` / `.md` file.
 - Continuous reading preview and a preliminary page-preview mode.
-- PDF action is explicit: the user presses **Save PDF** to open the browser print dialog.
+- Explicit **Save PDF** action; it opens the browser print dialog only when clicked.
 - Arabic RTL and German/English LTR support.
-- No framework, external runtime dependency, backend, account, or cloud storage.
+- Local projects dashboard: create, save, reopen, and delete projects.
+- Project data is stored in IndexedDB on the current browser/device.
+- Original text is stored as `originalContent`, separately from structured content and optional enhancements.
 
 ## Run locally
 
-Use a local static server (service workers do not run reliably from `file://`):
+Use a local static server (service workers and installability do not work reliably from `file://`):
 
 ```bash
 python -m http.server 8000
@@ -22,14 +24,26 @@ python -m http.server 8000
 
 Then open http://localhost:8000.
 
+For installation and full PWA behavior, deploy over HTTPS.
+
+## Local storage and backups
+
+Projects are stored in the browser's IndexedDB. They are not uploaded to GitHub, Vercel, or a cloud database. Clearing browser site data or changing devices can remove or make those projects unavailable. A portable JSON backup/import workflow is planned but is not implemented yet.
+
 ## Current limitations
 
-This is the initial project foundation, not the completed editor. IndexedDB project saving/reopening, structured content recognition, true automatic A4 pagination, visual editing, and robust PDF/Word import are not implemented yet. PDF/Word source import remains deferred until extraction and RTL behavior can be designed safely.
+- The page preview is preliminary; true automatic A4 pagination is not implemented.
+- Structured recognition of the nine lesson sections and source-to-layout validation are not implemented.
+- Visual layout editing is not implemented.
+- JSON backup export/import is not implemented.
+- PDF/Word source-file import remains deferred; currently supported source files are plain text and Markdown.
+- No accounts, backend, cloud database, or cross-device sync.
 
 ## Product principles
 
 - Original source text must remain unchanged.
-- Suggested learning additions must remain separate and require user approval.
+- Structured content and optional enhancements are separate from the original source.
+- Suggested learning additions must require user approval.
 - Reading preview and print/page preview are separate modes.
 - PDF export must never start automatically.
-- Projects are intended to remain local to the user's browser/device in the initial release.
+- Local projects remain on the current browser/device in this release.
