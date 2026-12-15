@@ -511,8 +511,8 @@ html, body, .topbar, .workspace, .panel, .dashboard, .project-card,
 .structured-block-part-sentence { border-inline-start-color: var(--brand-soft); }
 .structured-block-part-sentence .structured-block-source { font-size: 15px; font-weight: 700; letter-spacing: .01em; }
 .structured-block-part-translation .structured-block-source { direction: rtl; text-align: right; }
-.sentence-segments { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 10px; }
-.sentence-segments-caption { flex-basis: 100%; color: var(--muted); font-size: 10px; }
+.sentence-segments { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 10px; direction: ltr; }
+.sentence-segments-caption { flex-basis: 100%; color: var(--muted); font-size: 10px; direction: rtl; text-align: right; }
 .sentence-segment { display: inline-flex; max-width: 100%; padding: 6px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-soft); color: var(--text); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
 .sentence-segment[dir="ltr"] { direction: ltr; text-align: left; unicode-bidi: isolate; }
 .sentence-segment-connector { border-color: var(--gold); background: var(--gold-soft); font-weight: 800; }
