@@ -190,6 +190,7 @@ function createBlockElement(block) {
     heading.className = "paper-section-heading";
     heading.textContent = block.sourceText;
     heading.dir = getContentDirection(block.sourceText);
+    isolateLatinRuns(heading);
     return heading;
   }
   const section = document.createElement("section");
@@ -265,6 +266,7 @@ function createBlockElement(block) {
   } else {
     appendTypedContent(section, block, "paper");
   }
+  isolateLatinRuns(section);
   return section;
 }
 function splitLongBlock(block) {

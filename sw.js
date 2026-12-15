@@ -1,4 +1,4 @@
-const CACHE_NAME = "deutsch-study-studio-shell-v14";
+const CACHE_NAME = "deutsch-study-studio-shell-v15";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -6,6 +6,7 @@ const APP_SHELL = [
   "./manifest.webmanifest",
   "./assets/css/app.css",
   "./assets/css/preview.css",
+  "./assets/js/bidi.js",
   "./assets/js/app.js",
   "./assets/js/preview.js",
   "./assets/icons/icon.svg"

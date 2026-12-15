@@ -720,6 +720,7 @@ function renderStructuredContent(blocks, approved = false) {
       appendTypedContent(card, block, "structured");
       card.prepend(heading);
     }
+    isolateLatinRuns(card);
     structuredBlockList.append(card);
   });
   structuredPanel.hidden = visibleBlocks.length === 0;
