@@ -36,6 +36,11 @@ const categoryLabels = {
   translation: "الترجمة",
   topics: "الموضوع",
   lesson: "الدرس",
+  reading: "نص القراءة",
+  "sentence-analysis": "تحليل الجمل",
+  adjectives: "تصريف الصفات",
+  speaking: "تدريب المحادثة",
+  progress: "التقدم",
   general: "عام"
 };
 
