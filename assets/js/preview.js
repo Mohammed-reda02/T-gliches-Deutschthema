@@ -330,11 +330,9 @@ function dropEmptyParts(block) {
   return parts.length ? { ...block, parts } : null;
 }
 
-// Landscape A4, two sheets of four quadrants (read by column, left to right, each column top to bottom):
-// sheet 1: 1 text over 2 translation, then 3-4 sentence analysis; sheet 2: 5 vocabulary, 6 grammar, 7 quiz, 8 answers + speaking + progress.
-// A quadrant that overflows adds another sheet of the same group, so the font never shrinks.
-const CATEGORY_SLOT = { reading: 0, translation: 1, "sentence-analysis": 2, vocabulary: 4, phrases: 4, grammar: 5, adjectives: 5, exercises: 6, speaking: 7, progress: 7 };
-
+// Landscape A4 sheets, each with four quadrants read by column (left to right, each column top to bottom).
+// The lesson flows through them in its own order (text, translation, sentence analysis, vocabulary, grammar, quiz, answers...):
+// a section may spill into the next quadrant, so no space is wasted.
 function createQuadPage(title, details, number) {
   const page = createPage(title, details, number);
   page.classList.add("paper-landscape");
@@ -347,21 +345,6 @@ function createQuadPage(title, details, number) {
   }
   page.querySelector(".paper-body").replaceWith(grid);
   return page;
-}
-
-// Blocks without a known section stay in the quadrant of the section before them; the lesson header line before the first section is already in the sheet header.
-function assignSlots(blocks) {
-  let slot = null;
-  let lastCategory = null;
-  let inAnswers = false;
-  const queues = Array.from({ length: 8 }, () => []);
-  blocks.forEach((block) => {
-    if (block.category !== lastCategory) { inAnswers = false; lastCategory = block.category; }
-    if (block.category === "exercises" && block.type === "heading" && /answer|إجابات|الإجابات/i.test(block.sourceText || "")) inAnswers = true;
-    if (block.category in CATEGORY_SLOT) slot = block.category === "exercises" && inAnswers ? 7 : CATEGORY_SLOT[block.category];
-    if (slot !== null) queues[slot].push(block);
-  });
-  return queues;
 }
 
 // A block that does not fit the space left in a quadrant is cut at a line break, so its first piece can still use that space.
@@ -426,31 +409,16 @@ function paginate(payload) {
   activePage = 0;
 
   const blocks = (payload.blocks || []).filter((block) => block.type !== "separator").map(dropEmptyParts).filter(Boolean).filter(hasVisibleContent);
-  const queues = assignSlots(blocks.flatMap(splitLongBlock));
-
-  [0, 4].forEach((first) => {
-    const group = queues.slice(first, first + 4);
-    let flow = null;
-    // Sheet 1 only: the third quadrant overflows into the fourth (both are sentence analysis).
-    const chained = first === 0;
-    while (flow ? flow.length : group.some((queue) => queue.length)) {
-      const page = createQuadPage(payload.title, payload.details, pages.length + 1);
-      measureStage.append(page);
-      pages.push(page);
-      const cells = page.querySelectorAll(".paper-cell");
-      if (flow) {
-        // Extra sheets: what is left flows through all four quadrants in reading order.
-        cells.forEach((cell) => fillCell(cell, flow));
-        continue;
-      }
-      group.forEach((queue, index) => {
-        if (chained && index === 3) return;
-        fillCell(cells[index], queue);
-        if (chained && index === 2) { group[3] = queue.splice(0).concat(group[3]); fillCell(cells[3], group[3]); }
-      });
-      if (group.some((queue) => queue.length)) flow = group.flat();
-    }
-  });
+  const flow = blocks.flatMap(splitLongBlock);
+  // The lesson header line before the first section is already in the sheet header.
+  const firstSection = flow.findIndex((block) => block.category !== "general");
+  if (firstSection > 0) flow.splice(0, firstSection);
+  while (flow.length) {
+    const page = createQuadPage(payload.title, payload.details, pages.length + 1);
+    measureStage.append(page);
+    pages.push(page);
+    page.querySelectorAll(".paper-cell").forEach((cell) => fillCell(cell, flow));
+  }
   if (!pages.length) {
     const page = createQuadPage(payload.title, payload.details, 1);
     measureStage.append(page);
