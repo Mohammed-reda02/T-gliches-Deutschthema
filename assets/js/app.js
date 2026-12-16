@@ -273,6 +273,9 @@ function isSourceHeading(rawText, sectionKind = null) {
   if (sectionKind === "sentence-analysis") {
     if (/^satz\s*\d+\b/i.test(cleanHeading)) return true;
     if (/^(?:الجملة(?:\s+الألمانية)?|النص الألماني|الترجمة|ترجمة الجملة|المعنى|التحليل|تحليل الجملة|شرح الجملة|تقسيم الجملة|تركيب الجملة|الكلمات|شرح الكلمات|المفردات|القاعدة|القواعد|ملاحظة|تنبيه|Originalsatz|Ausgangssatz|Übersetzung|Bedeutung|Analyse|Erklärung|Satzbau|Aufbau|Wortschatz|Wort für Wort|Grammatik|Regel|Hinweis|Merke)\s*[:：]/i.test(cleanHeading)) return false;
+    // Plain-text lessons have no "#": a numbered line naming another known section (e.g. "3. الترجمة الكاملة للنص") or the Study Days footer ends the sentence analysis.
+    const nextKind = detectSectionKind(firstLine);
+    if (nextKind && nextKind !== "sentence-analysis" && ((/^\d{1,2}[.)]\s/.test(cleanHeading) && !/[:：]/.test(cleanHeading.slice(0, 40))) || nextKind === "progress")) return true;
     return /^#{1,6}\s+/.test(firstLine);
   }
     const numberedListEntry = ["vocabulary", "phrases"].includes(sectionKind) && /(?:\s[–—-]\s|→|\||\t)/.test(cleanHeading);

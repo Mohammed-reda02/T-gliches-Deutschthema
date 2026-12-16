@@ -87,8 +87,27 @@ const source = fs.readFileSync(path.join(__dirname, "fixtures/day3-lesson.md"), 
     assert.strictEqual(blocks.map((block) => block.sourceText).join(""), source);
   });
 
+  // Day 2 is plain text (no "#", no blank lines): numbered sections must still end the sentence analysis.
+  const source2 = fs.readFileSync(path.join(__dirname, "fixtures/day2-lesson.txt"), "utf8");
+  const blocks2 = await vm.runInContext("buildStructuredContent", context)(source2, () => {});
+  const visible2 = blocks2.filter((block) => block.type !== "separator");
+  check("day 2 (plain text): sections 3-9, Answer Key and Study Days are recognized after Satz 6", () => {
+    const expected = { "3. الترجمة الكاملة": "translation", "4. شرح الصفات": "adjectives", "5. شرح القواعد": "grammar", "6. تحليل المفردات": "vocabulary",
+      "7. أهم التعبيرات": "phrases", "8. كويز": "exercises", "Answer Key": "exercises", "9. تدريب المحادثة": "speaking", "Study Days": "progress" };
+    Object.entries(expected).forEach(([text, kind]) => {
+      const heading = visible2.find((block) => block.type === "heading" && block.sourceText.startsWith(text));
+      assert.ok(heading, "missing heading " + text);
+      assert.strictEqual(heading.category, kind, text);
+    });
+    assert.strictEqual(visible2.filter((block) => block.type === "sentence-analysis").length, 6);
+    visible2.filter((block) => block.type === "sentence-analysis").forEach((block) => assert.strictEqual(block.parts.length, 4));
+  });
+  check("day 2 source integrity", () => {
+    assert.strictEqual(blocks2.map((block) => block.sourceText).join(""), source2);
+  });
+
   if (failures.length) {
-    console.log("FAIL (" + failures.length + " of " + (sections.length + 6) + " checks)");
+    console.log("FAIL (" + failures.length + " of " + (sections.length + 8) + " checks)");
     failures.forEach((message) => console.log(" - " + message));
     process.exit(1);
   }

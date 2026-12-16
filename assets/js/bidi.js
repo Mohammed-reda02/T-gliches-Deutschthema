@@ -86,7 +86,9 @@ function appendMarkdownLines(element, text) {
   String(text || "").split("\n").forEach((line) => {
     if (!line.trim() || /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line)) return;
     const row = document.createElement("div");
-    row.dir = "auto";
+    // dir="auto" skips text wrapped in <bdi>, so a line that starts with German would turn RTL once its run is isolated.
+    const first = line.match(/[A-Za-z\u00C0-\u024F]|[\u0600-\u06FF]/);
+    row.dir = first && first[0] >= "\u0600" ? "rtl" : "ltr";
     appendMarkdown(row, line);
     element.append(row);
   });
