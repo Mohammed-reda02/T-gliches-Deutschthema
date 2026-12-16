@@ -22,10 +22,6 @@ const organizeContentButton = document.querySelector("#organizeContent");
 const openPreviewButton = document.querySelector("#openPreview");
 const organizationProgress = document.querySelector("#organizationProgress");
 const organizationStatus = document.querySelector("#organizationStatus");
-const acceptStructureButton = document.querySelector("#acceptStructure");
-const structuredPanel = document.querySelector("#structuredPanel");
-const structuredBlockList = document.querySelector("#structuredBlockList");
-const structuredStatus = document.querySelector("#structuredStatus");
 
 const DATABASE_NAME = "deutsch-study-studio";
 const DATABASE_VERSION = 1;
@@ -355,104 +351,6 @@ function extractSentenceAnalysisParts(rawText, sourceStart, fallbackPart = null)
   return parts.length ? parts : [{ type: "unlabeled", label: "محتوى غير معنْون", sourceStart, sourceEnd: sourceStart + rawText.length, sourceText: rawText }];
 }
 
-function getContentDirection(text, preferred = "auto") {
-  if (preferred === "ltr" || preferred === "rtl") return preferred;
-  const firstStrong = String(text || "").match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]|[A-Za-z\u00C0-\u024F]/u)?.[0] || "";
-  return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/u.test(firstStrong) ? "rtl" : "ltr";
-}
-
-function splitSentenceForDisplay(text) {
-
-  const value = String(text || "").trim();
-  if (!value) return [];
-  const separator = /\s+(?:und|aber|oder|denn|weil|dass|obwohl|während|nachdem|bevor|wenn|als|damit|sodass|sondern)\s+|[,;:]/giu;
-  const segments = [];
-  let cursor = 0;
-  for (const match of value.matchAll(separator)) {
-    const index = match.index ?? 0;
-    const before = value.slice(cursor, index).trim();
-    if (before) segments.push({ text: before, kind: "phrase" });
-    const connector = match[0].trim();
-    if (connector) segments.push({ text: connector, kind: "connector" });
-    cursor = index + match[0].length;
-  }
-  const tail = value.slice(cursor).trim();
-  if (tail) segments.push({ text: tail, kind: "phrase" });
-  return segments.length > 1 ? segments : [];
-}
-function getDisplayLines(text) {
-  return String(text || "").split(/\r\n|\n|\r/).map((line) => line.trim()).filter(Boolean);
-}
-
-function getVocabularyPair(text) {
-  const line = String(text || "").trim().replace(/^(?:[-*•]|\d+[.)])\s+/, "");
-  const match = line.match(/^(.+?)\s*(?:→|::|\s[–—-]\s|\s=\s|\t|\|)\s*(.+)$/u);
-  return match ? [match[1].trim(), match[2].trim()] : null;
-}function getDialogueLine(text) {
-  const match = String(text || "").trim().match(/^([\p{L}][\p{L}\s.'’-]{0,28}):\s*(.+)$/u);
-  return match ? [match[1].trim(), match[2].trim()] : null;
-}
-
-function appendTypedContent(container, block, classPrefix) {
-  const value = String(block.sourceText || "");
-  const lines = getDisplayLines(value);
-  if (["vocabulary-entry", "vocabulary-list"].includes(block.type)) {
-    const pairs = lines.map(getVocabularyPair);
-    if (pairs.length && pairs.every(Boolean)) {
-      const list = document.createElement("div"); list.className = classPrefix + "-vocabulary-list";
-      pairs.forEach(([term, meaning]) => {
-        const row = document.createElement("div"); row.className = classPrefix + "-vocabulary-row";
-        const termNode = document.createElement("strong"); termNode.className = classPrefix + "-vocabulary-term"; termNode.textContent = term; termNode.dir = "auto";
-        const meaningNode = document.createElement("span"); meaningNode.className = classPrefix + "-vocabulary-meaning"; meaningNode.textContent = meaning; meaningNode.dir = "auto";
-        row.append(termNode, meaningNode); list.append(row);
-      });
-      container.append(list); return;
-    }
-  }
-  if (block.type === "dialogue") {
-    const dialogue = document.createElement("div"); dialogue.className = classPrefix + "-dialogue-lines";
-    lines.forEach((line) => {
-      const pair = getDialogueLine(line);
-      const row = document.createElement("div"); row.className = classPrefix + "-dialogue-line";
-      if (pair) {
-        const speaker = document.createElement("strong"); speaker.className = classPrefix + "-dialogue-speaker"; speaker.textContent = pair[0]; speaker.dir = "auto";
-        const speech = document.createElement("span"); speech.className = classPrefix + "-dialogue-speech"; speech.textContent = pair[1]; speech.dir = "auto";
-        row.append(speaker, speech);
-      } else { const speech = document.createElement("span"); speech.textContent = line; speech.dir = "auto"; row.append(speech); }
-      dialogue.append(row);
-    });
-    container.append(dialogue); return;
-  }
-  if (["grammar-list", "phrase-list", "list", "exercise"].includes(block.type)) {
-    const list = document.createElement(block.type === "exercise" ? "ol" : "ul");
-    list.className = classPrefix + "-typed-list";
-    lines.forEach((line) => {
-      const item = document.createElement("li");
-      item.textContent = line.replace(/^(?:[-*•]|\\d+[.)])\\s+/, "");
-      item.dir = "auto"; list.append(item);
-    });
-    container.append(list); return;
-  }
-  const content = document.createElement("div");
-  content.className = classPrefix + "-block-content";
-  content.textContent = value;
-  content.dir = "auto";
-  if (block.type === "example") {
-    const example = document.createElement("aside");
-    example.className = classPrefix + "-example-callout";
-    example.append(content); container.append(example); return;
-  }
-  if (block.type === "grammar-rule") {
-    const rule = document.createElement("div");
-    rule.className = classPrefix + "-grammar-content";
-    getDisplayLines(value).forEach((line) => {
-      const paragraph = document.createElement("p"); paragraph.textContent = line; paragraph.dir = "auto"; rule.append(paragraph);
-    });
-    container.append(rule); return;
-  }
-  container.append(content);
-}
-
 function classifySourceBlock(rawText, sectionKind, sourceStart = 0, fallbackPart = null) {
   const lines = rawText.split(/\r\n|\n|\r/).filter((line) => line.trim());
   const firstLine = lines[0]?.trim() || "";
@@ -616,137 +514,23 @@ async function buildStructuredContent(source, onProgress = () => {}) {
   return mergeAdjacentVocabularyRows(blocks, source);
 }
 
-function renderStructuredContent(blocks, approved = false) {
-  structuredBlockList.replaceChildren();
-  const visibleBlocks = blocks.filter((block) => block.type !== "separator");
-  const labels = {
-    heading: "عنوان قسم", paragraph: "نص عادي", list: "قائمة", table: "جدول", "sentence-analysis": "تحليل جملة",
-    "vocabulary-table": "جدول مفردات", "vocabulary-list": "قائمة مفردات", "vocabulary-entry": "مفردات",
-    "grammar-rule": "شرح قاعدة", "grammar-list": "نقاط القاعدة", dialogue: "حوار",
-    exercise: "تمرين / سؤال", example: "مثال", "phrase-list": "عبارات وتعبيرات"
-  };
-  const categoryLabels = {
-    grammar: "القواعد", vocabulary: "المفردات", dialogue: "الحوارات", exercises: "التمارين", "sentence-analysis": "تحليل الجمل",
-    phrases: "عبارات التواصل", examples: "الأمثلة", translation: "الترجمة",
-    topics: "الموضوع", lesson: "الدرس", reading: "نص القراءة", adjectives: "تصريف الصفات",
-    speaking: "تدريب المحادثة", progress: "التقدم", general: "عام"
-  };
-  visibleBlocks.forEach((block) => {
-    const card = document.createElement("article");
-    card.className = `structured-block structured-block-${block.type}`;
-    const heading = document.createElement("div");
-    heading.className = "structured-block-meta";
-    heading.dir = "auto";
-    const kind = document.createElement("span");
-    kind.textContent = labels[block.type] || "نص";
-    const category = document.createElement("span");
-    category.textContent = categoryLabels[block.category] || categoryLabels.general;
-    const confidence = document.createElement("span");
-    confidence.textContent = ({ explicit: "واضح من النص", likely: "مرجح", section: "حسب عنوان القسم", low: "غير محدد" })[block.confidence] || "غير محدد";
-    heading.append(kind, category, confidence);
-    const content = document.createElement("pre");
-    content.className = "structured-block-source";
-    content.textContent = block.sourceText;
-    content.dir = "auto";
-
-    if (block.sentenceUnitTitle) {
-      const sentenceUnit = document.createElement("span");
-      sentenceUnit.className = "structured-block-sentence-unit";
-      sentenceUnit.textContent = block.sentenceUnitTitle;
-      heading.append(sentenceUnit);
-    }
-
-    if (Array.isArray(block.parts) && block.parts.length > 0) {
-      const partsContainer = document.createElement("div");
-      partsContainer.className = "structured-block-parts";
-      block.parts.forEach((part) => {
-        const partElement = document.createElement("section");
-        partElement.className = "structured-block-part structured-block-part-" + part.type;
-        const partLabel = document.createElement("strong");
-        partLabel.textContent = part.label;
-        const partValue = part.contentText ?? part.sourceText ?? "";
-        const partText = document.createElement("pre");
-        partText.className = "structured-block-source";
-        partText.textContent = partValue;
-        partText.dir = getContentDirection(partValue, part.type === "sentence" ? "ltr" : part.type === "translation" ? "rtl" : "auto");
-        partElement.append(partLabel, partText);
-        if (part.type === "sentence") {
-          const segments = splitSentenceForDisplay(partValue);
-          if (segments.length) {
-            const group = document.createElement("div");
-            group.className = "sentence-segments";
-            const caption = document.createElement("span");
-            caption.className = "sentence-segments-caption";
-            caption.textContent = "تقسيم بصري حسب الروابط وعلامات الترقيم";
-            group.append(caption);
-            segments.forEach((segment) => {
-              const chip = document.createElement("span");
-              chip.className = "sentence-segment sentence-segment-" + segment.kind;
-              chip.dir = "ltr";
-              chip.textContent = segment.text;
-              group.append(chip);
-            });
-            partElement.append(group);
-          }
-        }
-        partsContainer.append(partElement);
-      });
-      card.append(heading, partsContainer);
-    } else if (Array.isArray(block.tableRows) && block.tableRows.length) {
-      const table = document.createElement("table");
-      table.className = "structured-source-table";
-      const tableHead = document.createElement("thead");
-      const tableBody = document.createElement("tbody");
-      const headerRow = document.createElement("tr");
-      block.tableRows[0].forEach((cellText) => {
-        const cell = document.createElement("th");
-        cell.textContent = cellText;
-        cell.dir = "auto";
-        headerRow.append(cell);
-      });
-      tableHead.append(headerRow);
-      block.tableRows.slice(1).forEach((row) => {
-        const tableRow = document.createElement("tr");
-        row.forEach((cellText) => {
-          const cell = document.createElement("td");
-          cell.textContent = cellText;
-          cell.dir = "auto";
-          tableRow.append(cell);
-        });
-        tableBody.append(tableRow);
-      });
-      table.append(tableHead, tableBody);
-      card.append(heading, table);
-    } else {
-      appendTypedContent(card, block, "structured");
-      card.prepend(heading);
-    }
-    isolateLatinRuns(card);
-    structuredBlockList.append(card);
-  });
-  structuredPanel.hidden = visibleBlocks.length === 0;
-  acceptStructureButton.hidden = approved || visibleBlocks.length === 0;
-  acceptStructureButton.disabled = approved || visibleBlocks.length === 0;
-  openPreviewButton.disabled = visibleBlocks.length === 0;
-  if (approved) structuredStatus.textContent = `تم اعتماد ${visibleBlocks.length} أجزاء تنظيمية. النص الأصلي محفوظ دون تغيير.`;
-  else if (visibleBlocks.length) structuredStatus.textContent = `تم اقتراح ${visibleBlocks.length} أجزاء. راجع نوع كل جزء وطريقة عرضه ثم اضغط «اعتماد التنظيم».`;
-  else structuredStatus.textContent = "أضف نصًا أولًا حتى نقدر نقترح تنظيمه.";
+// The organized structure is not drawn on this page anymore; it feeds the preview page (Vorschau) and the saved project.
+function renderStructuredContent(blocks) {
+  const count = blocks.filter((block) => block.type !== "separator").length;
+  openPreviewButton.disabled = count === 0;
+  return count;
 }
 
 function invalidateStructuredContent() {
   organizationRunId += 1;
   currentStructuredContent = [];
   proposedStructuredContent = [];
-  structuredPanel.hidden = true;
-  acceptStructureButton.hidden = true;
-  acceptStructureButton.disabled = true;
   openPreviewButton.disabled = true;
   organizationProgress.hidden = true;
   organizeContentButton.disabled = false;
   organizationStatus.textContent = sourceInput.value.trim()
     ? "النص اتغير. اضغط «ابدأ تنظيم المحتوى» لتحليله من جديد."
     : "الصق محتوى الدرس ثم ابدأ تنظيمه.";
-  structuredStatus.textContent = "";
 }
 
 function setOrganizationPendingState() {
@@ -754,9 +538,6 @@ function setOrganizationPendingState() {
   organizeContentButton.disabled = false;
   currentStructuredContent = [];
   proposedStructuredContent = [];
-  structuredPanel.hidden = true;
-  acceptStructureButton.hidden = true;
-  acceptStructureButton.disabled = true;
   openPreviewButton.disabled = true;
   organizationProgress.hidden = true;
   organizationStatus.textContent = sourceInput.value.trim()
@@ -774,8 +555,6 @@ async function proposeStructureFromSource() {
   const runId = ++organizationRunId;
   currentStructuredContent = [];
   proposedStructuredContent = [];
-  structuredPanel.hidden = true;
-  acceptStructureButton.hidden = true;
   openPreviewButton.disabled = true;
   organizeContentButton.disabled = true;
   organizationProgress.hidden = false;
@@ -791,10 +570,12 @@ async function proposeStructureFromSource() {
         : "بنراجع ترتيب الأجزاء ونجهز المعاينة...";
     });
     if (runId !== organizationRunId) return;
-    proposedStructuredContent = blocks;
-    renderStructuredContent(proposedStructuredContent, false);
+    currentStructuredContent = blocks.map((block) => ({ ...block, approved: true }));
+    proposedStructuredContent = [];
+    const count = renderStructuredContent(currentStructuredContent);
+    markDirty();
     organizationProgress.value = 100;
-    organizationStatus.textContent = "اكتمل التنظيم: " + blocks.filter((block) => block.type !== "separator").length + " جزء. راجع التقسيم ثم افتح المعاينة.";
+    organizationStatus.textContent = "اكتمل التنظيم: " + count + " جزء. افتح المعاينة.";
   } catch (error) {
     console.error("Content organization failed:", error);
     organizationStatus.textContent = "حصلت مشكلة أثناء تنظيم النص. جرّب مرة تانية.";
@@ -1035,9 +816,6 @@ function startNewProject() {
   sourceInput.value = "";
   currentStructuredContent = [];
   proposedStructuredContent = [];
-  structuredPanel.hidden = true;
-  acceptStructureButton.hidden = true;
-  acceptStructureButton.disabled = true;
   openPreviewButton.disabled = true;
   organizationProgress.hidden = true;
   organizationStatus.textContent = "الصق محتوى الدرس ثم ابدأ تنظيمه.";
@@ -1067,8 +845,6 @@ async function deleteSavedProject(id) {
       currentProjectId = null;
       currentStructuredContent = [];
       proposedStructuredContent = [];
-      structuredPanel.hidden = true;
-      acceptStructureButton.hidden = true;
       hasUnsavedChanges = false;
       titleInput.value = "";
       sourceInput.value = "";
@@ -1104,16 +880,6 @@ openPreviewButton.addEventListener("click", () => {
     console.error("Could not prepare preview:", error);
     organizationStatus.textContent = "تعذر تجهيز المعاينة. جرّب تقليل حجم المحتوى أو إعادة تحميل الصفحة.";
   }
-});
-
-acceptStructureButton.addEventListener("click", () => {
-  if (!proposedStructuredContent.length) return;
-  currentStructuredContent = proposedStructuredContent.map((block) => ({ ...block, approved: true }));
-  proposedStructuredContent = [];
-  renderStructuredContent(currentStructuredContent, true);
-  renderPreview();
-  markDirty();
-  structuredStatus.textContent += " اضغط «حفظ المشروع» للاحتفاظ بالتنظيم على جهازك.";
 });
 
 titleInput.addEventListener("input", () => {
