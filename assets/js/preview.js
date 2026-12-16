@@ -133,8 +133,8 @@ function appendTypedContent(container, block, classPrefix) {
       const list = document.createElement("div"); list.className = classPrefix + "-vocabulary-list";
       pairs.forEach(([term, meaning]) => {
         const row = document.createElement("div"); row.className = classPrefix + "-vocabulary-row";
-        const termNode = document.createElement("strong"); termNode.className = classPrefix + "-vocabulary-term"; termNode.textContent = term; termNode.dir = "auto";
-        const meaningNode = document.createElement("span"); meaningNode.className = classPrefix + "-vocabulary-meaning"; meaningNode.textContent = meaning; meaningNode.dir = "auto";
+        const termNode = document.createElement("strong"); termNode.className = classPrefix + "-vocabulary-term"; appendMarkdown(termNode, term); termNode.dir = "auto";
+        const meaningNode = document.createElement("span"); meaningNode.className = classPrefix + "-vocabulary-meaning"; appendMarkdown(meaningNode, meaning); meaningNode.dir = "auto";
         row.append(termNode, meaningNode); list.append(row);
       });
       container.append(list); return;
@@ -146,10 +146,10 @@ function appendTypedContent(container, block, classPrefix) {
       const pair = getDialogueLine(line);
       const row = document.createElement("div"); row.className = classPrefix + "-dialogue-line";
       if (pair) {
-        const speaker = document.createElement("strong"); speaker.className = classPrefix + "-dialogue-speaker"; speaker.textContent = pair[0]; speaker.dir = "auto";
-        const speech = document.createElement("span"); speech.className = classPrefix + "-dialogue-speech"; speech.textContent = pair[1]; speech.dir = "auto";
+        const speaker = document.createElement("strong"); speaker.className = classPrefix + "-dialogue-speaker"; appendMarkdown(speaker, pair[0]); speaker.dir = "auto";
+        const speech = document.createElement("span"); speech.className = classPrefix + "-dialogue-speech"; appendMarkdown(speech, pair[1]); speech.dir = "auto";
         row.append(speaker, speech);
-      } else { const speech = document.createElement("span"); speech.textContent = line; speech.dir = "auto"; row.append(speech); }
+      } else { const speech = document.createElement("span"); appendMarkdown(speech, line); speech.dir = "auto"; row.append(speech); }
       dialogue.append(row);
     });
     container.append(dialogue); return;
@@ -159,14 +159,14 @@ function appendTypedContent(container, block, classPrefix) {
     list.className = classPrefix + "-typed-list";
     lines.forEach((line) => {
       const item = document.createElement("li");
-      item.textContent = line.replace(/^(?:[-*•]|\\d+[.)])\\s+/, "");
+      appendMarkdown(item, line.replace(/^(?:[-*•]|\d+[.)])\s+/, ""));
       item.dir = "auto"; list.append(item);
     });
     container.append(list); return;
   }
   const content = document.createElement("div");
   content.className = classPrefix + "-block-content";
-  content.textContent = value;
+  appendMarkdown(content, value);
   content.dir = "auto";
   if (block.type === "example") {
     const example = document.createElement("aside");
@@ -177,7 +177,7 @@ function appendTypedContent(container, block, classPrefix) {
     const rule = document.createElement("div");
     rule.className = classPrefix + "-grammar-content";
     getDisplayLines(value).forEach((line) => {
-      const paragraph = document.createElement("p"); paragraph.textContent = line; paragraph.dir = "auto"; rule.append(paragraph);
+      const paragraph = document.createElement("p"); appendMarkdown(paragraph, line); paragraph.dir = "auto"; rule.append(paragraph);
     });
     container.append(rule); return;
   }
@@ -188,7 +188,7 @@ function createBlockElement(block) {
   if (block.type === "heading") {
     const heading = document.createElement("h2");
     heading.className = "paper-section-heading";
-    heading.textContent = block.sourceText;
+    appendMarkdown(heading, block.sourceText);
     heading.dir = getContentDirection(block.sourceText);
     isolateLatinRuns(heading);
     return heading;
@@ -221,7 +221,7 @@ function createBlockElement(block) {
       } else {
         const content = document.createElement("div");
         content.className = "paper-block-content";
-        content.textContent = value;
+        appendMarkdown(content, value);
         content.dir = getContentDirection(value, part.type === "sentence" ? "ltr" : part.type === "translation" ? "rtl" : "auto");
         partElement.append(content);
       }

@@ -53,3 +53,30 @@ function isolateLatinRuns(root) {
     node.replaceWith(fragment);
   });
 }
+
+// Display-only markdown: the stored source text is never changed, only how it is drawn.
+// ponytail: lives in bidi.js because both pages already load it; handles ** __ * and line-start # - * markers only (no links/tables/nesting).
+function parseMarkdownDisplay(text) {
+  const lines = String(text || "").split("\n").filter((line) => !/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line));
+  const runs = [];
+  lines.forEach((raw, index) => {
+    const line = raw.replace(/^(\s*)#{1,6}\s+/, "$1").replace(/^(\s*)[*-]\s+/, "$1• ");
+    line.split(/(\*\*[^*\n]+\*\*|__[^_\n]+__|\*[^*\s][^*\n]*\*)/).forEach((piece) => {
+      if (!piece) return;
+      if (/^(\*\*|__).+\1$/.test(piece)) runs.push({ text: piece.slice(2, -2), bold: true, italic: false });
+      else if (/^\*[^*\s].*\*$/.test(piece)) runs.push({ text: piece.slice(1, -1), bold: false, italic: true });
+      else runs.push({ text: piece, bold: false, italic: false });
+    });
+    if (index < lines.length - 1) runs.push({ text: "\n", bold: false, italic: false });
+  });
+  return runs;
+}
+
+function appendMarkdown(element, text) {
+  parseMarkdownDisplay(text).forEach((run) => {
+    if (!run.bold && !run.italic) return element.append(run.text);
+    const node = document.createElement(run.bold ? "strong" : "em");
+    node.textContent = run.text;
+    element.append(node);
+  });
+}

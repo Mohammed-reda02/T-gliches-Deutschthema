@@ -5,7 +5,7 @@ const vm = require("vm");
 const assert = require("assert");
 
 const context = vm.createContext({});
-vm.runInContext(fs.readFileSync(path.join(__dirname, "../assets/js/bidi.js"), "utf8") + "\nthis.splitLatinRuns = splitLatinRuns;", context);
+vm.runInContext(fs.readFileSync(path.join(__dirname, "../assets/js/bidi.js"), "utf8") + "\nthis.splitLatinRuns = splitLatinRuns; this.parseMarkdownDisplay = parseMarkdownDisplay;", context);
 const split = (text) => context.splitLatinRuns(text).map((p) => (p.latin ? "[" + p.text + "]" : p.text)).join("");
 
 const cases = [
@@ -28,3 +28,12 @@ cases.forEach(([input, expected]) => {
 });
 if (failures.length) { console.log("FAIL (" + failures.length + ")\n" + failures.join("\n")); process.exit(1); }
 console.log("OK: " + cases.length + " bidi cases, text always preserved");
+
+// display-only markdown
+const md = (t) => context.parseMarkdownDisplay(t).map((r) => (r.bold ? "<b>" + r.text + "</b>" : r.italic ? "<i>" + r.text + "</i>" : r.text)).join("");
+assert.strictEqual(md("#### Satz 1"), "Satz 1");
+assert.strictEqual(md("a **fett** und *kursiv* b"), "a <b>fett</b> und <i>kursiv</i> b");
+assert.strictEqual(md("x\n---\ny"), "x\ny");
+assert.strictEqual(md("* Punkt eins\n* Punkt zwei"), "• Punkt eins\n• Punkt zwei");
+assert.strictEqual(md("2 * 3 = 6"), "2 * 3 = 6");
+console.log("OK: markdown display cases");
