@@ -142,3 +142,4 @@
 .paper-cell { min-width: 0; min-height: 0; padding: 2.5mm; overflow: hidden; display: flex; flex-direction: column; gap: 2mm; direction: rtl; zoom: .66; border: 1px solid #DDE8E2; border-radius: 2mm; background: #FDFEFD; }
 .paper-cell:empty { border-style: dashed; background: transparent; }
 .pages-root { overflow-x: auto; }
+.paper-short-top .paper-grid { grid-template-rows: 2fr 3fr; }

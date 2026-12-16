@@ -416,6 +416,8 @@ function paginate(payload) {
       measureStage.append(page);
       pages.push(page);
       const cells = page.querySelectorAll(".paper-cell");
+      // Sheet 1: text and translation are short, so the sentence-analysis row gets more height.
+      if (chained && !flow) page.classList.add("paper-short-top");
       if (flow) {
         // Extra sheets: what is left flows through all four quadrants in reading order.
         cells.forEach((cell) => fillCell(cell, flow));
