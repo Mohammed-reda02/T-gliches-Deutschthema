@@ -304,6 +304,14 @@ function updatePageControls() {
   pages.forEach((page, index) => page.classList.toggle("is-current", index === activePage));
 }
 
+// A label-only part (e.g. "Wichtige Wörter:" with nothing after it) is repeated by the next card's label, so it is not drawn.
+// Display-only: the stored blocks and source text are untouched.
+function dropEmptyParts(block) {
+  if (!Array.isArray(block.parts) || !block.parts.length) return block;
+  const parts = block.parts.filter((part) => part.contentText === undefined || String(part.contentText).trim() !== "");
+  return parts.length ? { ...block, parts } : null;
+}
+
 function paginate(payload) {
   pagesRoot.replaceChildren();
   measureStage.replaceChildren();
@@ -314,7 +322,7 @@ function paginate(payload) {
   measureStage.append(currentPage);
   pages.push(currentPage);
 
-  const blocks = (payload.blocks || []).filter((block) => block.type !== "separator");
+  const blocks = (payload.blocks || []).filter((block) => block.type !== "separator").map(dropEmptyParts).filter(Boolean);
   const expandedBlocks = blocks.flatMap(splitLongBlock);
 
   for (let index = 0; index < expandedBlocks.length; index += 1) {
