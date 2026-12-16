@@ -308,11 +308,6 @@ function splitLongBlock(block) {
   return pieces;
 }
 
-function hasOverflow(page) {
-  const body = page.querySelector(".paper-body");
-  return body.scrollHeight > body.clientHeight + 2;
-}
-
 function updatePageControls() {
   const total = Math.max(pages.length, 1);
   pageCounter.textContent = (activePage + 1) + " / " + total;
@@ -335,55 +330,109 @@ function dropEmptyParts(block) {
   return parts.length ? { ...block, parts } : null;
 }
 
+// Landscape A4, two sheets of four quadrants (read left to right, top to bottom):
+// sheet 1: 1 text, 2 translation, 3-4 sentence analysis; sheet 2: 5 vocabulary, 6 grammar, 7 quiz, 8 answers + speaking + progress.
+// A quadrant that overflows adds another sheet of the same group, so the font never shrinks.
+const CATEGORY_SLOT = { reading: 0, translation: 1, "sentence-analysis": 2, vocabulary: 4, phrases: 4, grammar: 5, adjectives: 5, exercises: 6, speaking: 7, progress: 7 };
+
+function createQuadPage(title, details, number) {
+  const page = createPage(title, details, number);
+  page.classList.add("paper-landscape");
+  const grid = document.createElement("div");
+  grid.className = "paper-grid";
+  for (let i = 0; i < 4; i += 1) {
+    const cell = document.createElement("div");
+    cell.className = "paper-cell";
+    grid.append(cell);
+  }
+  page.querySelector(".paper-body").replaceWith(grid);
+  return page;
+}
+
+// Blocks without a known section stay in the quadrant of the section before them; the lesson header line before the first section is already in the sheet header.
+function assignSlots(blocks) {
+  let slot = null;
+  let lastCategory = null;
+  let inAnswers = false;
+  const queues = Array.from({ length: 8 }, () => []);
+  blocks.forEach((block) => {
+    if (block.category !== lastCategory) { inAnswers = false; lastCategory = block.category; }
+    if (block.category === "exercises" && block.type === "heading" && /answer|إجابات|الإجابات/i.test(block.sourceText || "")) inAnswers = true;
+    if (block.category in CATEGORY_SLOT) slot = block.category === "exercises" && inAnswers ? 7 : CATEGORY_SLOT[block.category];
+    if (slot !== null) queues[slot].push(block);
+  });
+  return queues;
+}
+
+// A block taller than one quadrant is cut at a line break near its middle.
+function halveBlock(block) {
+  const lines = String(block.sourceText || "").split("\n");
+  if (block.type === "sentence-analysis" || lines.length < 2) return null;
+  const half = Math.ceil(lines.length / 2);
+  return [{ ...block, sourceText: lines.slice(0, half).join("\n"), tableRows: null }, { ...block, sourceText: lines.slice(half).join("\n"), tableRows: null }];
+}
+
+// Fills one quadrant from the front of its queue until the next block no longer fits.
+function fillCell(cell, queue) {
+  while (queue.length) {
+    const group = [queue[0]];
+    // Keep headings attached to the first content block that follows them.
+    if (queue[0].type === "heading") {
+      while (queue[group.length] && queue[group.length].type === "heading") group.push(queue[group.length]);
+      if (queue[group.length]) group.push(queue[group.length]);
+    }
+    const elements = group.map(createBlockElement);
+    elements.forEach((element) => cell.append(element));
+    if (cell.scrollHeight <= cell.clientHeight + 2) { queue.splice(0, group.length); continue; }
+    elements.forEach((element) => element.remove());
+    const tall = group.findIndex((item) => splitAnalysisParts(item).length > 1);
+    if (tall !== -1) { queue.splice(tall, 1, ...splitAnalysisParts(queue[tall])); continue; }
+    if (cell.children.length) return;
+    // Alone in an empty quadrant and still too tall: halve it, or (last resort) place it as is.
+    const last = group.length - 1;
+    const halves = halveBlock(group[last]);
+    if (halves) { queue.splice(last, 1, ...halves); continue; }
+    elements.forEach((element) => cell.append(element));
+    queue.splice(0, group.length);
+  }
+}
+
 function paginate(payload) {
   pagesRoot.replaceChildren();
   measureStage.replaceChildren();
   pages = [];
   activePage = 0;
 
-  let currentPage = createPage(payload.title, payload.details, 1);
-  measureStage.append(currentPage);
-  pages.push(currentPage);
-
   const blocks = (payload.blocks || []).filter((block) => block.type !== "separator").map(dropEmptyParts).filter(Boolean).filter(hasVisibleContent);
-  const expandedBlocks = blocks.flatMap(splitLongBlock);
+  const queues = assignSlots(blocks.flatMap(splitLongBlock));
 
-  for (let index = 0; index < expandedBlocks.length; index += 1) {
-    const block = expandedBlocks[index];
-    const groupStart = index;
-    const elements = [createBlockElement(block)];
-
-    // Keep headings (a section heading and its "Satz N" heading) attached to the first content block that follows them.
-    if (block.type === "heading") {
-      while (expandedBlocks[index + 1] && expandedBlocks[index + 1].type === "heading") {
-        index += 1;
-        elements.push(createBlockElement(expandedBlocks[index]));
+  [0, 4].forEach((first) => {
+    const group = queues.slice(first, first + 4);
+    let flow = null;
+    // Sheet 1 only: the third quadrant overflows into the fourth (both are sentence analysis).
+    const chained = first === 0;
+    while (flow ? flow.length : group.some((queue) => queue.length)) {
+      const page = createQuadPage(payload.title, payload.details, pages.length + 1);
+      measureStage.append(page);
+      pages.push(page);
+      const cells = page.querySelectorAll(".paper-cell");
+      if (flow) {
+        // Extra sheets: what is left flows through all four quadrants in reading order.
+        cells.forEach((cell) => fillCell(cell, flow));
+        continue;
       }
-      if (expandedBlocks[index + 1]) {
-        index += 1;
-        elements.push(createBlockElement(expandedBlocks[index]));
-      }
+      group.forEach((queue, index) => {
+        if (chained && index === 3) return;
+        fillCell(cells[index], queue);
+        if (chained && index === 2) { group[3] = queue.splice(0).concat(group[3]); fillCell(cells[3], group[3]); }
+      });
+      if (group.some((queue) => queue.length)) flow = group.flat();
     }
-
-    let body = currentPage.querySelector(".paper-body");
-    elements.forEach((element) => body.append(element));
-
-    if (hasOverflow(currentPage)) {
-      // A Satz card that does not fit is re-split into one card per part and placed again, so pages fill up and nothing is clipped.
-      const tall = expandedBlocks.findIndex((item, position) => position >= groupStart && position <= index && splitAnalysisParts(item).length > 1);
-      if (tall !== -1) {
-        elements.forEach((element) => element.remove());
-        expandedBlocks.splice(tall, 1, ...splitAnalysisParts(expandedBlocks[tall]));
-        index = groupStart - 1;
-      } else if (body.children.length > elements.length) {
-        elements.forEach((element) => element.remove());
-        currentPage = createPage(payload.title, payload.details, pages.length + 1);
-        measureStage.append(currentPage);
-        pages.push(currentPage);
-        body = currentPage.querySelector(".paper-body");
-        elements.forEach((element) => body.append(element));
-      }
-    }
+  });
+  if (!pages.length) {
+    const page = createQuadPage(payload.title, payload.details, 1);
+    measureStage.append(page);
+    pages.push(page);
   }
 
   pages.forEach((page, index) => {
