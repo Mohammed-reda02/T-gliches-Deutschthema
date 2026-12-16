@@ -306,6 +306,12 @@ function updatePageControls() {
 
 // A label-only part (e.g. "Wichtige Wörter:" with nothing after it) is repeated by the next card's label, so it is not drawn.
 // Display-only: the stored blocks and source text are untouched.
+// Blocks that hold only blank lines or "---" separators draw nothing, so they get no card.
+function hasVisibleContent(block) {
+  if ((block.parts && block.parts.length) || block.tableRows) return true;
+  return parseMarkdownDisplay(block.sourceText).some((run) => run.text.trim());
+}
+
 function dropEmptyParts(block) {
   if (!Array.isArray(block.parts) || !block.parts.length) return block;
   const parts = block.parts.filter((part) => part.contentText === undefined || String(part.contentText).trim() !== "");
@@ -322,7 +328,7 @@ function paginate(payload) {
   measureStage.append(currentPage);
   pages.push(currentPage);
 
-  const blocks = (payload.blocks || []).filter((block) => block.type !== "separator").map(dropEmptyParts).filter(Boolean);
+  const blocks = (payload.blocks || []).filter((block) => block.type !== "separator").map(dropEmptyParts).filter(Boolean).filter(hasVisibleContent);
   const expandedBlocks = blocks.flatMap(splitLongBlock);
 
   for (let index = 0; index < expandedBlocks.length; index += 1) {

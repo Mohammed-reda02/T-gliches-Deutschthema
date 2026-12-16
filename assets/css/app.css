@@ -388,7 +388,9 @@ button { cursor: pointer; }
 :root[data-theme="dark"] .panel-heading h2,
 :root[data-theme="dark"] .next-step h2,
 :root[data-theme="dark"] .dashboard-heading h2,
-:root[data-theme="dark"] .document-preview > h2 { color: #F8EDF0; }
+:root[data-theme="dark"] .document-preview > h2,
+:root[data-theme="dark"] .preview-toolbar h1 { color: #F8EDF0; }
+:root[data-theme="dark"] .view-button.is-active { color: #2B0B13; background: var(--gold); }
 :root[data-theme="dark"] .eyebrow,
 :root[data-theme="dark"] .preview-kicker { color: var(--gold); }
 :root[data-theme="dark"] .document-preview { border-color: var(--border); }
