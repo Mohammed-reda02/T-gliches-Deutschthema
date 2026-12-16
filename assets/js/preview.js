@@ -364,16 +364,29 @@ function assignSlots(blocks) {
   return queues;
 }
 
-// A block taller than one quadrant is cut at a line break near its middle.
-function halveBlock(block) {
-  const lines = String(block.sourceText || "").split("\n");
-  if (block.type === "sentence-analysis" || lines.length < 2) return null;
-  const half = Math.ceil(lines.length / 2);
-  return [{ ...block, sourceText: lines.slice(0, half).join("\n"), tableRows: null }, { ...block, sourceText: lines.slice(half).join("\n"), tableRows: null }];
+// A block that does not fit the space left in a quadrant is cut at a line break, so its first piece can still use that space.
+// A sentence-analysis card holds one part by now; its text (words, examples...) is cut the same way.
+function blockLines(block) {
+  if (block.type === "sentence-analysis") {
+    const part = block.parts && block.parts.length === 1 ? block.parts[0] : null;
+    return !part || part.type === "sentence" ? [] : String(part.contentText ?? "").split("\n").filter((line) => line.trim());
+  }
+  return String(block.sourceText || "").split("\n");
+}
+
+function cutBlock(block, count) {
+  const lines = blockLines(block);
+  const [first, second] = [lines.slice(0, count).join("\n"), lines.slice(count).join("\n")];
+  if (block.type === "sentence-analysis") {
+    const part = block.parts[0];
+    return [{ ...block, parts: [{ ...part, contentText: first }] }, { ...block, continued: true, parts: [{ ...part, contentText: second }] }];
+  }
+  return [{ ...block, sourceText: first, tableRows: null }, { ...block, sourceText: second, tableRows: null }];
 }
 
 // Fills one quadrant from the front of its queue until the next block no longer fits.
 function fillCell(cell, queue) {
+  const fits = () => cell.scrollHeight <= cell.clientHeight + 2;
   while (queue.length) {
     const group = [queue[0]];
     // Keep headings attached to the first content block that follows them.
@@ -383,15 +396,24 @@ function fillCell(cell, queue) {
     }
     const elements = group.map(createBlockElement);
     elements.forEach((element) => cell.append(element));
-    if (cell.scrollHeight <= cell.clientHeight + 2) { queue.splice(0, group.length); continue; }
+    if (fits()) { queue.splice(0, group.length); continue; }
     elements.forEach((element) => element.remove());
     const tall = group.findIndex((item) => splitAnalysisParts(item).length > 1);
     if (tall !== -1) { queue.splice(tall, 1, ...splitAnalysisParts(queue[tall])); continue; }
+    // Use the space left: the longest first piece of the content block that fits.
+    const last = group.length - 1;
+    const total = blockLines(group[last]).length;
+    let placed = false;
+    for (let count = total - 1; count >= 1 && !placed; count -= 1) {
+      const pieces = cutBlock(group[last], count);
+      const attempt = group.slice(0, last).map(createBlockElement).concat(createBlockElement(pieces[0]));
+      attempt.forEach((element) => cell.append(element));
+      if (fits()) { queue.splice(last, 1, ...pieces); placed = true; } else attempt.forEach((element) => element.remove());
+    }
+    if (placed) { queue.splice(0, last + 1); continue; }
     if (cell.children.length) return;
     // Alone in an empty quadrant and still too tall: halve it, or (last resort) place it as is.
-    const last = group.length - 1;
-    const halves = halveBlock(group[last]);
-    if (halves) { queue.splice(last, 1, ...halves); continue; }
+    if (total > 1) { queue.splice(last, 1, ...cutBlock(group[last], Math.ceil(total / 2))); continue; }
     elements.forEach((element) => cell.append(element));
     queue.splice(0, group.length);
   }
