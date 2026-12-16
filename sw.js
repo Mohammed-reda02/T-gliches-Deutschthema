@@ -1,4 +1,4 @@
-const CACHE_NAME = "deutsch-study-studio-shell-v42";
+const CACHE_NAME = "deutsch-study-studio-shell-v43";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -36,16 +36,16 @@ self.addEventListener("fetch", (event) => {
   const requestUrl = new URL(event.request.url);
   if (requestUrl.origin !== self.location.origin) return;
 
+  // Network first (revalidated, so GitHub Pages' 10-minute HTTP cache cannot serve an old build); the cache is only the offline fallback.
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((response) => {
-        if (response && response.ok && event.request.destination !== "document") {
+    fetch(event.request, { cache: "no-cache" })
+      .then((response) => {
+        if (response && response.ok) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
         return response;
-      });
-    })
+      })
+      .catch(() => caches.match(event.request, { ignoreSearch: true }))
   );
 });
