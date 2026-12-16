@@ -106,6 +106,17 @@ const source = fs.readFileSync(path.join(__dirname, "fixtures/day3-lesson.md"), 
     assert.strictEqual(blocks2.map((block) => block.sourceText).join(""), source2);
   });
 
+  check("backup: keeps valid projects, rejects junk", () => {
+    const parse = vm.runInContext("parseBackup", context);
+    const good = JSON.stringify({ app: "deutsch-study-studio", projects: [{ id: "a", title: "T", originalContent: "x", updatedAt: 5 }, { id: 7 }, null] });
+    const result = parse(good);
+    assert.strictEqual(result.projects.length, 1);
+    assert.strictEqual(result.skipped, 2);
+    assert.strictEqual(result.projects[0].originalContent, "x");
+    assert.throws(() => parse("not json"));
+    assert.throws(() => parse(JSON.stringify({ app: "other", projects: [] })));
+  });
+
   if (failures.length) {
     console.log("FAIL (" + failures.length + " of " + (sections.length + 8) + " checks)");
     failures.forEach((message) => console.log(" - " + message));

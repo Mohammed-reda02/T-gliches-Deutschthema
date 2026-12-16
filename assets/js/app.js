@@ -18,6 +18,8 @@ const saveProjectButton = document.querySelector("#saveProject");
 const saveFeedback = document.querySelector("#saveFeedback");
 const currentProjectLabel = document.querySelector("#currentProjectLabel");
 const newProjectButton = document.querySelector("#newProject");
+const exportBackupButton = document.querySelector("#exportBackup");
+const importBackupInput = document.querySelector("#importBackup");
 const organizeContentButton = document.querySelector("#organizeContent");
 const openPreviewButton = document.querySelector("#openPreview");
 const organizationProgress = document.querySelector("#organizationProgress");
@@ -716,6 +718,70 @@ function updateCurrentProjectLabel(project) {
     : "مشروع جديد · لم يتم الحفظ بعد";
 }
 
+// Backup: all projects as one JSON file. Import keeps only known fields, validates every project and never overwrites a newer local copy.
+const BACKUP_APP = "deutsch-study-studio";
+
+function parseBackup(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error("الملف مش JSON صالح."); }
+  if (!data || data.app !== BACKUP_APP || !Array.isArray(data.projects)) throw new Error("الملف ده مش نسخة احتياطية من Deutsch Study Studio.");
+  const num = (value, fallback) => (Number.isFinite(value) ? value : fallback);
+  const projects = [];
+  let skipped = 0;
+  data.projects.forEach((item) => {
+    if (!item || typeof item.id !== "string" || !item.id || typeof item.originalContent !== "string") { skipped += 1; return; }
+    const now = Date.now();
+    projects.push({
+      id: item.id,
+      title: typeof item.title === "string" && item.title.trim() ? item.title : "مشروع بدون عنوان",
+      originalContent: item.originalContent,
+      structuredContent: Array.isArray(item.structuredContent) ? item.structuredContent : [],
+      enhancements: Array.isArray(item.enhancements) ? item.enhancements : [],
+      designSettings: item.designSettings && typeof item.designSettings === "object" ? item.designSettings : {},
+      pageSettings: item.pageSettings && typeof item.pageSettings === "object" ? item.pageSettings : {},
+      createdAt: num(item.createdAt, now),
+      updatedAt: num(item.updatedAt, now),
+      schemaVersion: 1
+    });
+  });
+  return { projects, skipped };
+}
+
+async function exportBackup() {
+  try {
+    const projects = await getAllProjects();
+    const file = { app: BACKUP_APP, version: 1, exportedAt: new Date().toISOString(), projects };
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: "application/json" }));
+    link.download = "deutsch-study-studio-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    link.click();
+    URL.revokeObjectURL(link.href);
+    storageStatus.textContent = "اتصدّرت نسخة احتياطية فيها " + projects.length + " مشروع.";
+  } catch (error) {
+    console.error("Backup export failed:", error);
+    storageStatus.textContent = "تعذر تصدير النسخة الاحتياطية.";
+  }
+}
+
+async function importBackup(file) {
+  try {
+    const { projects, skipped } = parseBackup(await file.text());
+    let added = 0;
+    let kept = 0;
+    for (const project of projects) {
+      const existing = await getProject(project.id);
+      if (existing && existing.updatedAt >= project.updatedAt) { kept += 1; continue; }
+      await putProject(project);
+      added += 1;
+    }
+    storageStatus.textContent = "اتستورد " + added + " مشروع" + (kept ? "، وتخطيت " + kept + " لأن النسخة الموجودة أحدث أو مساوية" : "") + (skipped ? "، و" + skipped + " عنصر مش صالح" : "") + ".";
+    await renderProjectList();
+  } catch (error) {
+    console.error("Backup import failed:", error);
+    storageStatus.textContent = error.message || "تعذر استيراد النسخة الاحتياطية.";
+  }
+}
+
 async function saveCurrentProject() {
   if (!database) {
     saveFeedback.textContent = "التخزين المحلي مش جاهز؛ أعد تحميل الصفحة وحاول تاني.";
@@ -897,6 +963,12 @@ continuousButton.addEventListener("click", () => setPreviewMode("continuous"));
 pagesButton.addEventListener("click", () => setPreviewMode("pages"));
 saveProjectButton.addEventListener("click", saveCurrentProject);
 newProjectButton.addEventListener("click", startNewProject);
+exportBackupButton.addEventListener("click", exportBackup);
+importBackupInput.addEventListener("change", async () => {
+  const [file] = importBackupInput.files;
+  importBackupInput.value = "";
+  if (file) await importBackup(file);
+});
 
 projectList.addEventListener("click", async (event) => {
   const button = event.target.closest("button[data-action]");
