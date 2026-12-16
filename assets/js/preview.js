@@ -330,8 +330,8 @@ function dropEmptyParts(block) {
   return parts.length ? { ...block, parts } : null;
 }
 
-// Landscape A4, two sheets of four quadrants (read left to right, top to bottom):
-// sheet 1: 1 text, 2 translation, 3-4 sentence analysis; sheet 2: 5 vocabulary, 6 grammar, 7 quiz, 8 answers + speaking + progress.
+// Landscape A4, two sheets of four quadrants (read by column, left to right, each column top to bottom):
+// sheet 1: 1 text over 2 translation, then 3-4 sentence analysis; sheet 2: 5 vocabulary, 6 grammar, 7 quiz, 8 answers + speaking + progress.
 // A quadrant that overflows adds another sheet of the same group, so the font never shrinks.
 const CATEGORY_SLOT = { reading: 0, translation: 1, "sentence-analysis": 2, vocabulary: 4, phrases: 4, grammar: 5, adjectives: 5, exercises: 6, speaking: 7, progress: 7 };
 
@@ -416,8 +416,6 @@ function paginate(payload) {
       measureStage.append(page);
       pages.push(page);
       const cells = page.querySelectorAll(".paper-cell");
-      // Sheet 1: text and translation are short, so the sentence-analysis row gets more height.
-      if (chained && !flow) page.classList.add("paper-short-top");
       if (flow) {
         // Extra sheets: what is left flows through all four quadrants in reading order.
         cells.forEach((cell) => fillCell(cell, flow));
