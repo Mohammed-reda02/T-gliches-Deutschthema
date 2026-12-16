@@ -27,8 +27,8 @@
       <span class="brand-copy"><strong>Deutsch Study Studio</strong><small>معاينة المستند</small></span>
     </a>
     <div class="topbar-actions">
-      <button class="button button-quiet" id="backToEditor" type="button">العودة للمحرر</button>
-      <button class="button button-primary" id="savePdf" type="button">حفظ PDF</button>
+      <button class="button button-quiet button-icon" id="backToEditor" type="button" aria-label="Zurück zum Editor" title="Zurück zum Editor"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <button class="button button-primary button-icon" id="savePdf" type="button" aria-label="Als PDF speichern" title="Als PDF speichern"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg></button>
     </div>
   </header>
 
@@ -40,9 +40,9 @@
         <p id="previewStatus" role="status">جاري تجهيز صفحات المستند...</p>
       </div>
       <div class="pagination-controls" aria-label="التنقل بين صفحات المعاينة">
-        <button class="button button-outline" id="previousPage" type="button" disabled>السابق</button>
+        <button class="button button-outline button-icon" id="previousPage" type="button" aria-label="Vorherige Seite" title="Vorherige Seite" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         <span id="pageCounter" aria-live="polite">1 / 1</span>
-        <button class="button button-outline" id="nextPage" type="button" disabled>التالي</button>
+        <button class="button button-outline button-icon" id="nextPage" type="button" aria-label="Nächste Seite" title="Nächste Seite" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       </div>
     </section>
     <div id="pagesRoot" class="pages-root" aria-live="polite"></div>

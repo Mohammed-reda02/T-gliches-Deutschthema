@@ -39,6 +39,7 @@ let currentStructuredContent = [];
 let proposedStructuredContent = [];
 let organizationRunId = 0;
 let systemThemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const ICONS = { sun: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>', moon: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>', open: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>', trash: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>' };
 const themeToggle = document.querySelector("#themeToggle");
 const themeToggleIcon = document.querySelector("#themeToggleIcon");
 const themeSystemButton = document.querySelector("#themeSystem");
@@ -51,10 +52,10 @@ function getResolvedTheme(mode = getThemeMode()) {
 function updateThemeControls() {
   const theme = document.documentElement.dataset.theme || getResolvedTheme();
   const mode = getThemeMode();
-  themeToggleIcon.textContent = theme === "dark" ? "☀" : "☾";
+  themeToggleIcon.innerHTML = theme === "dark" ? ICONS.sun : ICONS.moon;
   themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
-  themeToggle.setAttribute("aria-label", theme === "dark" ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن");
-  themeToggle.title = theme === "dark" ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن";
+  themeToggle.setAttribute("aria-label", theme === "dark" ? "Heller Modus" : "Dunkler Modus");
+  themeToggle.title = theme === "dark" ? "Heller Modus" : "Dunkler Modus";
   themeSystemButton.hidden = mode === "system";
   themeColorMeta?.setAttribute("content", theme === "dark" ? "#140A0C" : "#4A1521");
 }
@@ -897,14 +898,14 @@ function createProjectCard(project) {
   openButton.type = "button";
   openButton.dataset.action = "open";
   openButton.dataset.projectId = project.id;
-  openButton.textContent = "فتح المشروع";
+  openButton.innerHTML = ICONS.open; openButton.title = openButton.ariaLabel = "Projekt öffnen"; openButton.classList.add("button-icon");
 
   const deleteButton = document.createElement("button");
   deleteButton.className = "button button-outline";
   deleteButton.type = "button";
   deleteButton.dataset.action = "delete";
   deleteButton.dataset.projectId = project.id;
-  deleteButton.textContent = "حذف";
+  deleteButton.innerHTML = ICONS.trash; deleteButton.title = deleteButton.ariaLabel = "Löschen"; deleteButton.classList.add("button-icon");
 
   actions.append(openButton, deleteButton);
   card.append(title, meta, actions);
@@ -1174,13 +1175,13 @@ savePdfButton.addEventListener("click", () => {
   window.print();
 });
 
-window.addEventListener("online", () => {
-  connectionStatus.textContent = "متصل";
-});
-window.addEventListener("offline", () => {
-  connectionStatus.textContent = "بدون إنترنت";
-});
-connectionStatus.textContent = navigator.onLine ? "متصل" : "بدون إنترنت";
+function setConnection(online) {
+  connectionStatus.dataset.online = String(online);
+  connectionStatus.title = connectionStatus.ariaLabel = online ? "Online" : "Offline";
+}
+window.addEventListener("online", () => setConnection(true));
+window.addEventListener("offline", () => setConnection(false));
+setConnection(navigator.onLine);
 
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();

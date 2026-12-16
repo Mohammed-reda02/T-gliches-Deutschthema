@@ -78,11 +78,10 @@ button { cursor: pointer; }
 .brand-copy small { color: #E9D9DC; font-size: 11px; }
 
 .topbar-actions { display: flex; align-items: center; gap: 12px; }
-.theme-toggle { min-width: 42px; }
-.theme-toggle-icon { font-size: 17px; line-height: 1; }
-.theme-system-button { min-height: 34px; padding: 6px 10px; font-size: 10px; }
+.theme-toggle-icon { display: inline-grid; line-height: 1; }
 .theme-toggle[aria-pressed="true"] { border-color: rgba(226,178,91,.7); }
-.offline-status { color: #F1E4D2; font-size: 12px; }
+.offline-status { width: 9px; height: 9px; border-radius: 50%; background: #7FD6A0; box-shadow: 0 0 0 3px rgba(127,214,160,.2); }
+.offline-status[data-online="false"] { background: #E0877A; box-shadow: 0 0 0 3px rgba(224,135,122,.2); }
 
 .workspace {
   width: min(1440px, calc(100% - 40px));
@@ -154,6 +153,8 @@ button { cursor: pointer; }
 }
 .button:focus-visible, .view-button:focus-visible { outline: 3px solid rgba(226, 178, 91, .65); outline-offset: 2px; }
 .button:active { transform: translateY(1px); }
+.button-icon { width: 40px; padding: 0; }
+.icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .button-primary { color: #FFF; background: var(--brand); }
 .button-primary:hover { background: var(--brand-soft); }
 .button-outline { color: var(--brand); border-color: var(--border); background: var(--surface); }
@@ -227,7 +228,6 @@ button { cursor: pointer; }
   .preview-actions .button { width: 100%; }
   .next-step { align-items: flex-start; }
   .offline-status { display: none; }
-  .theme-toggle-label { display: none; }
 }
 
 

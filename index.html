@@ -33,10 +33,10 @@
       </span>
     </a>
     <div class="topbar-actions">
-      <button class="button button-quiet theme-toggle" id="themeToggle" type="button" aria-label="التبديل إلى الوضع الداكن" title="تبديل الوضع الفاتح والداكن"><span class="theme-toggle-icon" id="themeToggleIcon" aria-hidden="true">☾</span><span class="theme-toggle-label">المظهر</span></button>
-      <button class="button button-quiet theme-system-button" id="themeSystem" type="button" hidden>تلقائي</button>
-      <button class="button button-quiet install-button" id="installApp" type="button" hidden>تثبيت التطبيق</button>
-      <span class="offline-status" id="connectionStatus">متصل</span>
+      <button class="button button-quiet button-icon theme-toggle" id="themeToggle" type="button" aria-label="Dunkler Modus" title="Dunkler Modus"><span class="theme-toggle-icon" id="themeToggleIcon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span></button>
+      <button class="button button-quiet button-icon theme-system-button" id="themeSystem" type="button" aria-label="Automatisch" title="Automatisch" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+      <button class="button button-quiet button-icon install-button" id="installApp" type="button" aria-label="App installieren" title="App installieren" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg></button>
+      <span class="offline-status" id="connectionStatus" role="status" aria-label="Online" title="Online"></span>
     </div>
   </header>
 
@@ -54,7 +54,7 @@
           <h2 id="dashboardTitle">مشاريعك</h2>
           <p class="dashboard-description">المشاريع محفوظة على نفس المتصفح والجهاز.</p>
         </div>
-        <button class="button button-primary" id="newProject" type="button">＋ مشروع جديد</button>
+        <button class="button button-primary button-icon" id="newProject" type="button" aria-label="Neues Projekt" title="Neues Projekt"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       </div>
       <div class="project-list" id="projectList" aria-live="polite" aria-busy="true">
         <div class="skeleton-card" aria-hidden="true"><span class="skeleton-line skeleton-line-title"></span><span class="skeleton-line skeleton-line-short"></span><span class="skeleton-line skeleton-line-actions"></span></div>
@@ -71,9 +71,9 @@
             <h2>المحتوى الأصلي</h2>
           </div>
           <div class="source-actions">
-            <label class="button button-outline file-button" for="openTextFile">فتح ملف</label>
+            <label class="button button-outline button-icon file-button" for="openTextFile" aria-label="Datei öffnen" title="Datei öffnen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></label>
             <input id="openTextFile" class="visually-hidden" type="file" accept=".txt,.md,.text,text/plain,text/markdown">
-            <button class="button button-save" id="saveProject" type="button">حفظ المشروع</button>
+            <button class="button button-save button-icon" id="saveProject" type="button" aria-label="Projekt speichern" title="Projekt speichern"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>
           </div>
         </div>
 
@@ -84,9 +84,9 @@
         <label class="field-label" for="sourceText">النص</label>
         <textarea id="sourceText" class="source-input" spellcheck="false" placeholder="الصق محتوى الدرس هنا...&#10;&#10;يمكنك كتابة الألماني والعربي والإنجليزي معًا. النص الأصلي سيظل محفوظًا كما أدخلته."></textarea>
         <div class="content-engine-toolbar" role="group" aria-label="أدوات تنظيم المحتوى">
-          <button class="button button-primary" id="organizeContent" type="button">ابدأ تنظيم المحتوى</button>
-          <button class="button button-outline" id="openPreview" type="button" disabled>عرض المعاينة</button>
-          <button class="button button-save" id="acceptStructure" type="button" hidden disabled>اعتماد التنظيم</button>
+          <button class="button button-primary button-icon" id="organizeContent" type="button" aria-label="Inhalt organisieren" title="Inhalt organisieren"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15v4M16.5 17h4"/></svg></button>
+          <button class="button button-outline button-icon" id="openPreview" type="button" aria-label="Vorschau" title="Vorschau" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <button class="button button-save button-icon" id="acceptStructure" type="button" aria-label="Struktur übernehmen" title="Struktur übernehmen" hidden disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></button>
         </div>
         <div class="organization-progress" aria-live="polite">
           <progress id="organizationProgress" max="100" value="0" hidden></progress>
@@ -131,10 +131,7 @@
 
         <div class="preview-actions">
           <span class="preview-hint">المعاينة لا تبدأ تصديرًا تلقائيًا.</span>
-          <button class="button button-primary" id="savePdf" type="button">
-            <span aria-hidden="true">↓</span>
-            حفظ PDF
-          </button>
+          <button class="button button-primary button-icon" id="savePdf" type="button" aria-label="Als PDF speichern" title="Als PDF speichern"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg></button>
         </div>
       </section>
     </section>
