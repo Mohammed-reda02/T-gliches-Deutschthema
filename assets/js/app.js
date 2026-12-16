@@ -42,7 +42,6 @@ let systemThemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
 const ICONS = { sun: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>', moon: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>', open: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>', trash: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>' };
 const themeToggle = document.querySelector("#themeToggle");
 const themeToggleIcon = document.querySelector("#themeToggleIcon");
-const themeSystemButton = document.querySelector("#themeSystem");
 const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 
 function getThemeMode() { try { return localStorage.getItem("dss-theme-mode") || "system"; } catch { return "system"; } }
@@ -56,7 +55,6 @@ function updateThemeControls() {
   themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
   themeToggle.setAttribute("aria-label", theme === "dark" ? "Heller Modus" : "Dunkler Modus");
   themeToggle.title = theme === "dark" ? "Heller Modus" : "Dunkler Modus";
-  themeSystemButton.hidden = mode === "system";
   themeColorMeta?.setAttribute("content", theme === "dark" ? "#0A140F" : "#154A30");
 }
 function applyTheme(theme, mode) {
@@ -93,7 +91,6 @@ function initializeTheme() {
     const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     transitionTheme(nextTheme, nextTheme);
   });
-  themeSystemButton.addEventListener("click", () => transitionTheme(getResolvedTheme("system"), "system"));
   systemThemeQuery.addEventListener?.("change", () => {
     if (getThemeMode() === "system") transitionTheme(getResolvedTheme("system"), "system");
   });

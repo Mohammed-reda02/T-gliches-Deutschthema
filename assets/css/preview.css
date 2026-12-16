@@ -23,7 +23,6 @@
 }
 .paper:not(.is-current) { display: none; }
 .paper-header { flex: 0 0 auto; padding-bottom: 7mm; border-bottom: 1px solid #DDE8E2; }
-.paper-kicker { margin: 0 0 3mm; color: #5B8A73; font-size: 8pt; font-weight: 800; letter-spacing: .13em; direction: ltr; text-align: left; }
 .paper-title { margin: 0; color: #154A30; font-size: 19pt; line-height: 1.35; overflow-wrap: anywhere; }
 .paper-meta { margin: 3mm 0 0; color: #626D67; font-size: 9pt; line-height: 1.7; }
 .paper-body { flex: 1 1 auto; min-height: 0; height: 0; padding-top: 6mm; overflow: hidden; display: flex; flex-direction: column; gap: 3mm; }
@@ -59,6 +58,7 @@
 .site-article .paper-header { padding-bottom: 22px; }
 .site-article .paper-title { font-size: clamp(24px, 4.2vw, 34px); }
 .site-article .paper-meta { font-size: 12px; }
+.site-credit { margin-top: 32px; padding-top: 16px; border-top: 1px solid #E0E9E5; color: #778B81; font-size: 12px; text-align: center; direction: ltr; }
 .site-body { display: grid; gap: 14px; padding-top: 26px; }
 .site-body .paper-section-heading { margin-top: 18px; font-size: clamp(16px, 2.4vw, 19px); }
 .site-body .paper-block { padding: 16px 18px; border-radius: 14px; transition: border-color .2s ease, box-shadow .2s ease; }

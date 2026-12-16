@@ -457,7 +457,7 @@ html, body, .topbar, .workspace, .panel, .dashboard, .project-card,
   body { background: #FFF !important; color: #222 !important; }
   .topbar, .intro, .source-panel, .preview-heading, .preview-note,
   .preview-actions, .next-step, .site-footer, .dashboard,
-  .theme-toggle, .theme-system-button { display: none !important; }
+  .theme-toggle { display: none !important; }
   .workspace, .editor-layout, .preview-panel {
     display: block; width: 100%; margin: 0; padding: 0;
     border: 0; box-shadow: none;

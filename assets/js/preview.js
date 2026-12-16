@@ -55,13 +55,10 @@ function createPage(title, details, number) {
   page.className = "paper is-current";
   const header = document.createElement("header");
   header.className = "paper-header";
-  const kicker = document.createElement("p");
-  kicker.className = "paper-kicker";
-  kicker.textContent = CREDIT_LINE;
   const heading = document.createElement("h1");
   heading.className = "paper-title";
   heading.textContent = title;
-  header.append(kicker, heading);
+  header.append(heading);
 
   if (details) {
     const metadata = [];
@@ -393,7 +390,10 @@ function buildSiteView(payload, blocks) {
   const body = document.createElement("div");
   body.className = "site-body";
   blocks.filter((block) => String(block.sourceText || "").trim() || (block.parts && block.parts.length) || block.tableRows).forEach((block) => body.append(createBlockElement(block)));
-  siteRoot.replaceChildren(header, body);
+  const credit = document.createElement("footer");
+  credit.className = "site-credit";
+  credit.textContent = CREDIT_LINE;
+  siteRoot.replaceChildren(header, body, credit);
 }
 
 function setView(view) {
