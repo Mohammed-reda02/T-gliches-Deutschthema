@@ -48,6 +48,8 @@ const categoryLabels = {
   general: "عام"
 };
 
+const CREDIT_LINE = "Konzeption und Gestaltung: Dr. Mohammed Reda";
+
 function createPage(title, details, number) {
   const page = document.createElement("article");
   page.className = "paper is-current";
@@ -55,7 +57,7 @@ function createPage(title, details, number) {
   header.className = "paper-header";
   const kicker = document.createElement("p");
   kicker.className = "paper-kicker";
-  kicker.textContent = "DEUTSCH STUDY STUDIO";
+  kicker.textContent = CREDIT_LINE;
   const heading = document.createElement("h1");
   heading.className = "paper-title";
   heading.textContent = title;
@@ -80,7 +82,7 @@ function createPage(title, details, number) {
   const footer = document.createElement("footer");
   footer.className = "paper-footer";
   const footerLabel = document.createElement("span");
-  footerLabel.textContent = "Deutsch Study Studio";
+  footerLabel.textContent = CREDIT_LINE;
   const pageNumber = document.createElement("span");
   pageNumber.className = "paper-page-number";
   pageNumber.textContent = String(number);
@@ -206,7 +208,7 @@ function createBlockElement(block) {
   const category = document.createElement("span");
   category.textContent = categoryLabels[block.category] || categoryLabels.general;
   meta.append(type, category);
-  section.append(meta);
+  if (!block.continued) section.append(meta);
   if (Array.isArray(block.parts) && block.parts.length) {
     const parts = document.createElement("div");
     parts.className = "paper-analysis-parts";
@@ -273,6 +275,12 @@ function createBlockElement(block) {
   isolateLatinRuns(section);
   return section;
 }
+// A Satz card (sentence, translation, words, examples) can be taller than the space left on a page, so on A4 pages each part is its own card.
+function splitAnalysisParts(block) {
+  if (block.type !== "sentence-analysis" || !Array.isArray(block.parts) || block.parts.length < 2) return [block];
+  return block.parts.map((part, index) => ({ ...block, parts: [part], continued: index > 0 }));
+}
+
 function splitLongBlock(block) {
   const text = block.sourceText || "";
   if (text.length <= 1700 || !["paragraph", "grammar-rule", "dialogue", "example"].includes(block.type)) return [block];
@@ -333,24 +341,39 @@ function paginate(payload) {
 
   for (let index = 0; index < expandedBlocks.length; index += 1) {
     const block = expandedBlocks[index];
+    const groupStart = index;
     const elements = [createBlockElement(block)];
 
-    // Keep a section heading attached to the first content block that follows it.
-    if (block.type === "heading" && expandedBlocks[index + 1] && expandedBlocks[index + 1].type !== "heading") {
-      elements.push(createBlockElement(expandedBlocks[index + 1]));
-      index += 1;
+    // Keep headings (a section heading and its "Satz N" heading) attached to the first content block that follows them.
+    if (block.type === "heading") {
+      while (expandedBlocks[index + 1] && expandedBlocks[index + 1].type === "heading") {
+        index += 1;
+        elements.push(createBlockElement(expandedBlocks[index]));
+      }
+      if (expandedBlocks[index + 1]) {
+        index += 1;
+        elements.push(createBlockElement(expandedBlocks[index]));
+      }
     }
 
     let body = currentPage.querySelector(".paper-body");
     elements.forEach((element) => body.append(element));
 
-    if (hasOverflow(currentPage) && body.children.length > elements.length) {
-      elements.forEach((element) => element.remove());
-      currentPage = createPage(payload.title, payload.details, pages.length + 1);
-      measureStage.append(currentPage);
-      pages.push(currentPage);
-      body = currentPage.querySelector(".paper-body");
-      elements.forEach((element) => body.append(element));
+    if (hasOverflow(currentPage)) {
+      // A Satz card that does not fit is re-split into one card per part and placed again, so pages fill up and nothing is clipped.
+      const tall = expandedBlocks.findIndex((item, position) => position >= groupStart && position <= index && splitAnalysisParts(item).length > 1);
+      if (tall !== -1) {
+        elements.forEach((element) => element.remove());
+        expandedBlocks.splice(tall, 1, ...splitAnalysisParts(expandedBlocks[tall]));
+        index = groupStart - 1;
+      } else if (body.children.length > elements.length) {
+        elements.forEach((element) => element.remove());
+        currentPage = createPage(payload.title, payload.details, pages.length + 1);
+        measureStage.append(currentPage);
+        pages.push(currentPage);
+        body = currentPage.querySelector(".paper-body");
+        elements.forEach((element) => body.append(element));
+      }
     }
   }
 

@@ -18,27 +18,27 @@
   overflow: hidden;
   background: #FFF;
   color: #242124;
-  box-shadow: 0 8px 30px rgba(20, 10, 12, .14);
+  box-shadow: 0 8px 30px rgba(10, 20, 15, .14);
   direction: rtl;
 }
 .paper:not(.is-current) { display: none; }
-.paper-header { flex: 0 0 auto; padding-bottom: 7mm; border-bottom: 1px solid #E8DDE0; }
-.paper-kicker { margin: 0 0 3mm; color: #8A5B65; font-size: 8pt; font-weight: 800; letter-spacing: .13em; direction: ltr; text-align: left; }
-.paper-title { margin: 0; color: #4A1521; font-size: 21pt; line-height: 1.35; overflow-wrap: anywhere; }
-.paper-meta { margin: 3mm 0 0; color: #6D6265; font-size: 9pt; line-height: 1.7; }
-.paper-body { flex: 1 1 auto; min-height: 0; height: 0; padding-top: 7mm; overflow: hidden; display: flex; flex-direction: column; gap: 4mm; }
-.paper-section-heading { flex: 0 0 auto; margin: 2mm 0 0; padding: 2.5mm 3mm; border-inline-start: 3px solid #B78B53; border-radius: 2mm; background: #F7F1F1; color: #4A1521; font-size: 13pt; line-height: 1.5; break-after: avoid; }
-.paper-block { flex: 0 0 auto; min-width: 0; padding: 3mm; border: 1px solid #E9E0E2; border-radius: 2mm; break-inside: avoid; }
-.paper-block-meta { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 2mm; color: #8B777C; font-size: 7.5pt; }
-.paper-block-content { color: #292326; font-size: 10.5pt; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.paper-header { flex: 0 0 auto; padding-bottom: 7mm; border-bottom: 1px solid #DDE8E2; }
+.paper-kicker { margin: 0 0 3mm; color: #5B8A73; font-size: 8pt; font-weight: 800; letter-spacing: .13em; direction: ltr; text-align: left; }
+.paper-title { margin: 0; color: #154A30; font-size: 19pt; line-height: 1.35; overflow-wrap: anywhere; }
+.paper-meta { margin: 3mm 0 0; color: #626D67; font-size: 9pt; line-height: 1.7; }
+.paper-body { flex: 1 1 auto; min-height: 0; height: 0; padding-top: 6mm; overflow: hidden; display: flex; flex-direction: column; gap: 3mm; }
+.paper-section-heading { flex: 0 0 auto; margin: 2mm 0 0; padding: 2.5mm 3mm; border-inline-start: 3px solid #B78B53; border-radius: 2mm; background: #F1F7F5; color: #154A30; font-size: 12pt; line-height: 1.5; break-after: avoid; }
+.paper-block { flex: 0 0 auto; min-width: 0; padding: 3mm; border: 1px solid #E0E9E5; border-radius: 2mm; break-inside: avoid; }
+.paper-block-meta { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 2mm; color: #778B81; font-size: 7.5pt; }
+.paper-block-content { color: #232924; font-size: 9.5pt; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 .paper-block-content > div { text-align: start; }
-.paper-block-grammar-rule { border-inline-start: 3px solid #7D4652; }
+.paper-block-grammar-rule { border-inline-start: 3px solid #467D62; }
 .paper-block-dialogue, .paper-block-example { border-inline-start: 3px solid #B78B53; }
-.paper-block-exercise { border-inline-start: 3px solid #8D6A78; }
-.paper-table { width: 100%; border-collapse: collapse; color: #292326; font-size: 9pt; line-height: 1.6; }
-.paper-table th, .paper-table td { padding: 2.2mm; border: 1px solid #DCCFD2; text-align: start; vertical-align: top; overflow-wrap: anywhere; }
-.paper-table th { color: #4A1521; background: #F5ECEE; font-weight: 800; }
-.paper-footer { flex: 0 0 auto; display: flex; justify-content: space-between; padding-top: 4mm; border-top: 1px solid #E8DDE0; color: #8B777C; font-size: 8pt; }
+.paper-block-exercise { border-inline-start: 3px solid #6A8D76; }
+.paper-table { width: 100%; border-collapse: collapse; color: #232924; font-size: 8.5pt; line-height: 1.6; }
+.paper-table th, .paper-table td { padding: 2.2mm; border: 1px solid #CFDCD6; text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+.paper-table th { color: #154A30; background: #ECF5F1; font-weight: 800; }
+.paper-footer { flex: 0 0 auto; display: flex; justify-content: space-between; padding-top: 4mm; border-top: 1px solid #DDE8E2; color: #778B81; font-size: 8pt; }
 .measure-stage { position: fixed; inset-inline-start: -10000px; top: 0; width: 210mm; visibility: hidden; pointer-events: none; }
 .preview-load-error { max-width: 700px; margin: 40px auto; padding: 22px; border: 1px solid var(--border); border-radius: 14px; color: var(--muted); background: var(--surface); line-height: 1.9; text-align: center; }
  .preview-controls { display: flex; align-items: center; gap: 14px; }
@@ -53,7 +53,7 @@
   background: #FFF;
   color: #242124;
   direction: rtl;
-  box-shadow: 0 1px 2px rgba(20,10,12,.05), 0 18px 48px rgba(20,10,12,.09);
+  box-shadow: 0 1px 2px rgba(10, 20, 15,.05), 0 18px 48px rgba(10, 20, 15,.09);
   animation: siteIn .45s ease both;
 }
 .site-article .paper-header { padding-bottom: 22px; }
@@ -62,7 +62,7 @@
 .site-body { display: grid; gap: 14px; padding-top: 26px; }
 .site-body .paper-section-heading { margin-top: 18px; font-size: clamp(16px, 2.4vw, 19px); }
 .site-body .paper-block { padding: 16px 18px; border-radius: 14px; transition: border-color .2s ease, box-shadow .2s ease; }
-.site-body .paper-block:hover { border-color: #D9C5C9; box-shadow: 0 4px 16px rgba(74,21,33,.06); }
+.site-body .paper-block:hover { border-color: #C5D9D0; box-shadow: 0 4px 16px rgba(21, 74, 48,.06); }
 .site-body .paper-block-content { font-size: 15px; }
 .site-body .paper-vocabulary-row, .site-body .paper-dialogue-line { gap: 12px; }
 @keyframes siteIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -101,32 +101,32 @@
 .paper-section-heading[dir="ltr"] { direction: ltr; text-align: left; unicode-bidi: isolate; }
 .paper-block-content[dir="ltr"] { direction: ltr; text-align: left; unicode-bidi: isolate; }
 .paper-block-content[dir="rtl"] { direction: rtl; text-align: right; unicode-bidi: isolate; }
-.paper-analysis-parts { display: grid; gap: 3mm; }
-.paper-analysis-part { min-width: 0; padding: 3mm; border: 1px solid #E9E0E2; border-inline-start: 3px solid #B78B53; border-radius: 2mm; }
-.paper-analysis-part-sentence { border-inline-start-color: #7D4652; background: #FBF7F7; }
-.paper-analysis-label { margin: 0 0 2mm; color: #4A1521; font-size: 9pt; line-height: 1.5; }
-.paper-analysis-part-sentence .paper-block-content { font-size: 12pt; font-weight: 700; }
+.paper-analysis-parts { display: grid; gap: 2mm; }
+.paper-analysis-part { min-width: 0; padding: 2.2mm 2.5mm; border: 1px solid #E0E9E5; border-inline-start: 3px solid #B78B53; border-radius: 2mm; }
+.paper-analysis-part-sentence { border-inline-start-color: #467D62; background: #F7FBFA; }
+.paper-analysis-label { margin: 0 0 1.2mm; color: #154A30; font-size: 9pt; line-height: 1.5; }
+.paper-analysis-part-sentence .paper-block-content { font-size: 11pt; font-weight: 700; }
 .paper-analysis-part-translation .paper-block-content { direction: rtl; text-align: right; }
-.paper-sentence-segments { display: flex; flex-wrap: wrap; align-items: center; gap: 2mm; margin-top: 3mm; direction: ltr; }
-.paper-sentence-segments-caption { flex-basis: 100%; margin: 0; color: #75676B; font-size: 7pt; direction: rtl; text-align: right; }
-.paper-sentence-segment { display: inline-flex; max-width: 100%; padding: 1.5mm 2mm; border: 1px solid #E3D7DA; border-radius: 1.5mm; background: #F7F1F1; color: #292326; font-size: 8.5pt; line-height: 1.5; overflow-wrap: anywhere; }
+.paper-sentence-segments { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5mm; margin-top: 2mm; direction: ltr; }
+.paper-sentence-segments-caption { flex-basis: 100%; margin: 0; color: #67756D; font-size: 7pt; direction: rtl; text-align: right; }
+.paper-sentence-segment { display: inline-flex; max-width: 100%; padding: 1.5mm 2mm; border: 1px solid #D7E3DD; border-radius: 1.5mm; background: #F1F7F5; color: #232924; font-size: 8pt; line-height: 1.5; overflow-wrap: anywhere; }
 .paper-sentence-segment[dir="ltr"] { direction: ltr; text-align: left; unicode-bidi: isolate; }
 .paper-sentence-segment-connector { border-color: #B78B53; background: #FFF3D8; font-weight: 800; }
 .paper-table th, .paper-table td { unicode-bidi: plaintext; }
 
 /* Typed presentation for vocabulary, dialogue, grammar and exercises */
-.paper-vocabulary-list, .paper-dialogue-lines { display: grid; gap: 2mm; }
-.paper-vocabulary-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: 3mm; padding: 2mm 2.5mm; border: 1px solid #E9E0E2; border-radius: 1.5mm; }
-.paper-vocabulary-term { color: #4A1521; font-weight: 800; }
+.paper-vocabulary-list, .paper-dialogue-lines { display: grid; gap: 1.2mm; }
+.paper-vocabulary-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: 3mm; padding: 1.2mm 2.5mm; border: 1px solid #E0E9E5; border-radius: 1.5mm; }
+.paper-vocabulary-term { color: #154A30; font-weight: 800; }
 .paper-vocabulary-term[dir="ltr"], .paper-vocabulary-meaning[dir="ltr"] { direction: ltr; text-align: left; unicode-bidi: isolate; }
 .paper-vocabulary-term[dir="rtl"], .paper-vocabulary-meaning[dir="rtl"] { direction: rtl; text-align: right; unicode-bidi: isolate; }
-.paper-dialogue-line { display: grid; grid-template-columns: minmax(20mm,.32fr) minmax(0,1fr); gap: 3mm; padding: 2mm 0; border-bottom: 1px solid #E9E0E2; }
+.paper-dialogue-line { display: grid; grid-template-columns: minmax(20mm,.32fr) minmax(0,1fr); gap: 3mm; padding: 2mm 0; border-bottom: 1px solid #E0E9E5; }
 .paper-dialogue-line:last-child { border-bottom: 0; }
-.paper-dialogue-speaker { color: #4A1521; font-weight: 800; }
-.paper-typed-list { display: grid; gap: 1.5mm; margin: 0; padding-inline-start: 6mm; color: #292326; font-size: 10pt; line-height: 1.7; }
+.paper-dialogue-speaker { color: #154A30; font-weight: 800; }
+.paper-typed-list { display: grid; gap: 1.5mm; margin: 0; padding-inline-start: 6mm; color: #232924; font-size: 9pt; line-height: 1.7; }
 .paper-typed-list li { padding-inline-start: 1mm; }
 @media (max-width: 760px) { .paper-vocabulary-row { grid-template-columns: 1fr; gap: 1mm; } .paper-dialogue-line { grid-template-columns: 1fr; gap: 1mm; } }
 
 .paper-example-callout { padding: 2.5mm 3mm; border-inline-start: 3px solid #B78B53; border-radius: 1.5mm; background: #FBF6E9; }
-.paper-grammar-content { display: grid; gap: 1.5mm; color: #292326; font-size: 10pt; line-height: 1.75; }
+.paper-grammar-content { display: grid; gap: 1.5mm; color: #232924; font-size: 9pt; line-height: 1.75; }
 .paper-grammar-content p { margin: 0; }

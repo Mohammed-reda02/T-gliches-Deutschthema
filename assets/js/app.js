@@ -57,7 +57,7 @@ function updateThemeControls() {
   themeToggle.setAttribute("aria-label", theme === "dark" ? "Heller Modus" : "Dunkler Modus");
   themeToggle.title = theme === "dark" ? "Heller Modus" : "Dunkler Modus";
   themeSystemButton.hidden = mode === "system";
-  themeColorMeta?.setAttribute("content", theme === "dark" ? "#140A0C" : "#4A1521");
+  themeColorMeta?.setAttribute("content", theme === "dark" ? "#0A140F" : "#154A30");
 }
 function applyTheme(theme, mode) {
   document.documentElement.dataset.theme = theme;
