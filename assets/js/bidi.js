@@ -81,14 +81,18 @@ function appendMarkdown(element, text) {
   });
 }
 
+function firstStrongDirection(text) {
+  const first = String(text || "").match(/[A-Za-z\u00C0-\u024F]|[\u0600-\u06FF]/);
+  return first && first[0] >= "\u0600" ? "rtl" : "ltr";
+}
+
 // One block per line, each with its own direction, so Arabic lines under a German line are not forced left-to-right.
 function appendMarkdownLines(element, text) {
   String(text || "").split("\n").forEach((line) => {
     if (!line.trim() || /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line)) return;
     const row = document.createElement("div");
     // dir="auto" skips text wrapped in <bdi>, so a line that starts with German would turn RTL once its run is isolated.
-    const first = line.match(/[A-Za-z\u00C0-\u024F]|[\u0600-\u06FF]/);
-    row.dir = first && first[0] >= "\u0600" ? "rtl" : "ltr";
+    row.dir = firstStrongDirection(line);
     appendMarkdown(row, line);
     element.append(row);
   });

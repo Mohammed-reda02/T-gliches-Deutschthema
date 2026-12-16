@@ -124,6 +124,7 @@
 .paper-dialogue-line:last-child { border-bottom: 0; }
 .paper-dialogue-speaker { color: #154A30; font-weight: 800; }
 .paper-typed-list { display: grid; gap: 1.5mm; margin: 0; padding-inline-start: 6mm; color: #232924; font-size: 9pt; line-height: 1.7; }
+.paper-typed-intro { margin: 0 0 2mm; color: #232924; font-size: 9pt; line-height: 1.7; }
 .paper-typed-list li { padding-inline-start: 1mm; }
 @media (max-width: 760px) { .paper-vocabulary-row { grid-template-columns: 1fr; gap: 1mm; } .paper-dialogue-line { grid-template-columns: 1fr; gap: 1mm; } }
 

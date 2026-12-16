@@ -158,12 +158,24 @@ function appendTypedContent(container, block, classPrefix) {
     container.append(dialogue); return;
   }
   if (["grammar-list", "phrase-list", "list", "exercise"].includes(block.type)) {
+    // A line that starts with a bullet or number is a new item; any other line continues the previous item (answer options)
+    // or, before the first item, is an intro sentence that must not be numbered.
+    const bullet = /^(?:[-*•]|\d+[.)])\s+/;
+    const items = [];
+    lines.forEach((line) => {
+      if (bullet.test(line)) items.push([line.replace(bullet, "")]);
+      else if (items.length) items[items.length - 1].push(line);
+      else {
+        const intro = document.createElement("p"); intro.className = classPrefix + "-typed-intro";
+        appendMarkdown(intro, line); intro.dir = firstStrongDirection(line); container.append(intro);
+      }
+    });
     const list = document.createElement(block.type === "exercise" ? "ol" : "ul");
     list.className = classPrefix + "-typed-list";
-    lines.forEach((line) => {
+    items.forEach((parts) => {
       const item = document.createElement("li");
-      appendMarkdown(item, line.replace(/^(?:[-*•]|\d+[.)])\s+/, ""));
-      item.dir = "auto"; list.append(item);
+      appendMarkdownLines(item, parts.join("\n"));
+      item.dir = firstStrongDirection(parts[0]); list.append(item);
     });
     container.append(list); return;
   }
