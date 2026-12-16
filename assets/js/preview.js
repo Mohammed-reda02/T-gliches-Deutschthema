@@ -1,4 +1,8 @@
 const pagesRoot = document.querySelector("#pagesRoot");
+const siteRoot = document.querySelector("#siteRoot");
+const workspace = document.querySelector(".preview-workspace");
+const siteViewButton = document.querySelector("#siteViewBtn");
+const pagesViewButton = document.querySelector("#pagesViewBtn");
 const measureStage = document.querySelector("#measureStage");
 const previewStatus = document.querySelector("#previewStatus");
 const pageCounter = document.querySelector("#pageCounter");
@@ -341,11 +345,34 @@ function paginate(payload) {
     pagesRoot.append(page);
   });
   measureStage.replaceChildren();
+  buildSiteView(payload, blocks);
   updatePageControls();
-  previewStatus.textContent = pages.length === 1
-    ? "دي الصفحة الأولى والوحيدة حاليًا. زر PDF هيحفظ المستند كاملًا."
-    : "المعاينة بتعرض صفحة واحدة كل مرة. استخدم السابق والتالي للتنقل، والطباعة تشمل كل الصفحات.";
+  previewStatus.textContent = pages.length + " × A4";
 }
+
+// Website view: same blocks, one continuous reading column (no A4 page limits). Print still uses the A4 pages.
+function buildSiteView(payload, blocks) {
+  const header = createPage(payload.title, payload.details, 1).querySelector(".paper-header");
+  const body = document.createElement("div");
+  body.className = "site-body";
+  blocks.filter((block) => String(block.sourceText || "").trim() || (block.parts && block.parts.length) || block.tableRows).forEach((block) => body.append(createBlockElement(block)));
+  siteRoot.replaceChildren(header, body);
+}
+
+function setView(view) {
+  workspace.dataset.view = view;
+  siteViewButton.classList.toggle("is-active", view === "site");
+  siteViewButton.setAttribute("aria-pressed", String(view === "site"));
+  pagesViewButton.classList.toggle("is-active", view === "pages");
+  pagesViewButton.setAttribute("aria-pressed", String(view === "pages"));
+  try { localStorage.setItem("dss-preview-view", view); } catch {}
+  window.scrollTo({ top: 0 });
+}
+siteViewButton.addEventListener("click", () => setView("site"));
+pagesViewButton.addEventListener("click", () => setView("pages"));
+let savedView = "site";
+try { savedView = localStorage.getItem("dss-preview-view") === "pages" ? "pages" : "site"; } catch {}
+setView(savedView);
 
 function showLoadError(message) {
   previewStatus.textContent = message;
@@ -353,6 +380,7 @@ function showLoadError(message) {
   note.className = "preview-load-error";
   note.textContent = message;
   pagesRoot.replaceChildren(note);
+  siteRoot.replaceChildren();
 }
 
 previousPageButton.addEventListener("click", () => {

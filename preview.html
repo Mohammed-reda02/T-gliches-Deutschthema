@@ -39,12 +39,19 @@
         <h1>معاينة الدرس</h1>
         <p id="previewStatus" role="status">جاري تجهيز صفحات المستند...</p>
       </div>
+      <div class="preview-controls">
+        <div class="view-switch" role="group" aria-label="Ansicht">
+          <button class="view-button is-active" id="siteViewBtn" type="button" aria-pressed="true" aria-label="Website-Ansicht" title="Website-Ansicht"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg></button>
+          <button class="view-button" id="pagesViewBtn" type="button" aria-pressed="false" aria-label="Seitenansicht" title="Seitenansicht"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/></svg></button>
+        </div>
       <div class="pagination-controls" aria-label="التنقل بين صفحات المعاينة">
         <button class="button button-outline button-icon" id="previousPage" type="button" aria-label="Vorherige Seite" title="Vorherige Seite" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         <span id="pageCounter" aria-live="polite">1 / 1</span>
         <button class="button button-outline button-icon" id="nextPage" type="button" aria-label="Nächste Seite" title="Nächste Seite" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       </div>
+      </div>
     </section>
+    <article id="siteRoot" class="site-article" aria-live="polite"></article>
     <div id="pagesRoot" class="pages-root" aria-live="polite"></div>
     <div id="measureStage" class="measure-stage" aria-hidden="true"></div>
   </main>
