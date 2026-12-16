@@ -166,7 +166,7 @@ function appendTypedContent(container, block, classPrefix) {
   }
   const content = document.createElement("div");
   content.className = classPrefix + "-block-content";
-  appendMarkdown(content, value);
+  appendMarkdownLines(content, value);
   content.dir = "auto";
   if (block.type === "example") {
     const example = document.createElement("aside");
@@ -221,7 +221,7 @@ function createBlockElement(block) {
       } else {
         const content = document.createElement("div");
         content.className = "paper-block-content";
-        appendMarkdown(content, value);
+        appendMarkdownLines(content, value);
         content.dir = getContentDirection(value, part.type === "sentence" ? "ltr" : part.type === "translation" ? "rtl" : "auto");
         partElement.append(content);
       }

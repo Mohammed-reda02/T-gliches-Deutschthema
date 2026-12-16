@@ -64,7 +64,7 @@ function parseMarkdownDisplay(text) {
     line.split(/(\*\*[^*\n]+\*\*|__[^_\n]+__|\*[^*\s][^*\n]*\*)/).forEach((piece) => {
       if (!piece) return;
       if (/^(\*\*|__).+\1$/.test(piece)) runs.push({ text: piece.slice(2, -2), bold: true, italic: false });
-      else if (/^\*[^*\s].*\*$/.test(piece)) runs.push({ text: piece.slice(1, -1), bold: false, italic: true });
+      else if (/^\*[^*\s].*\*$/.test(piece)) runs.push({ text: piece.slice(1, -1), bold: false, italic: false }); // italic markers are hidden, text stays plain
       else runs.push({ text: piece, bold: false, italic: false });
     });
     if (index < lines.length - 1) runs.push({ text: "\n", bold: false, italic: false });
@@ -74,9 +74,20 @@ function parseMarkdownDisplay(text) {
 
 function appendMarkdown(element, text) {
   parseMarkdownDisplay(text).forEach((run) => {
-    if (!run.bold && !run.italic) return element.append(run.text);
-    const node = document.createElement(run.bold ? "strong" : "em");
+    if (!run.bold) return element.append(run.text);
+    const node = document.createElement("strong");
     node.textContent = run.text;
     element.append(node);
+  });
+}
+
+// One block per line, each with its own direction, so Arabic lines under a German line are not forced left-to-right.
+function appendMarkdownLines(element, text) {
+  String(text || "").split("\n").forEach((line) => {
+    if (!line.trim() || /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line)) return;
+    const row = document.createElement("div");
+    row.dir = "auto";
+    appendMarkdown(row, line);
+    element.append(row);
   });
 }

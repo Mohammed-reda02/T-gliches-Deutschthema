@@ -32,7 +32,7 @@ console.log("OK: " + cases.length + " bidi cases, text always preserved");
 // display-only markdown
 const md = (t) => context.parseMarkdownDisplay(t).map((r) => (r.bold ? "<b>" + r.text + "</b>" : r.italic ? "<i>" + r.text + "</i>" : r.text)).join("");
 assert.strictEqual(md("#### Satz 1"), "Satz 1");
-assert.strictEqual(md("a **fett** und *kursiv* b"), "a <b>fett</b> und <i>kursiv</i> b");
+assert.strictEqual(md("a **fett** und *kursiv* b"), "a <b>fett</b> und kursiv b");
 assert.strictEqual(md("x\n---\ny"), "x\ny");
 assert.strictEqual(md("* Punkt eins\n* Punkt zwei"), "• Punkt eins\n• Punkt zwei");
 assert.strictEqual(md("2 * 3 = 6"), "2 * 3 = 6");

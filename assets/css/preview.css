@@ -31,6 +31,7 @@
 .paper-block { flex: 0 0 auto; min-width: 0; padding: 3mm; border: 1px solid #E9E0E2; border-radius: 2mm; break-inside: avoid; }
 .paper-block-meta { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 2mm; color: #8B777C; font-size: 7.5pt; }
 .paper-block-content { color: #292326; font-size: 10.5pt; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.paper-block-content > div { text-align: start; }
 .paper-block-grammar-rule { border-inline-start: 3px solid #7D4652; }
 .paper-block-dialogue, .paper-block-example { border-inline-start: 3px solid #B78B53; }
 .paper-block-exercise { border-inline-start: 3px solid #8D6A78; }
