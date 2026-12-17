@@ -347,15 +347,15 @@ function dropEmptyParts(block) {
   return parts.length ? { ...block, parts } : null;
 }
 
-// Landscape A4 sheets, each with four quadrants read by column (left to right, each column top to bottom).
+// Portrait A4 sheets with two imaginary full-height columns (left first, then right); there are no boxes, the lesson just flows on.
 // The lesson flows through them in its own order (text, translation, sentence analysis, vocabulary, grammar, quiz, answers...):
-// a section may spill into the next quadrant, so no space is wasted.
+// a section may spill into the next column, so no space is wasted.
 function createQuadPage(title, details, number) {
   const page = createPage(title, details, number);
-  page.classList.add("paper-landscape");
+  page.classList.add("paper-sheet");
   const grid = document.createElement("div");
   grid.className = "paper-grid";
-  for (let i = 0; i < 4; i += 1) {
+  for (let i = 0; i < 2; i += 1) {
     const cell = document.createElement("div");
     cell.className = "paper-cell";
     grid.append(cell);
