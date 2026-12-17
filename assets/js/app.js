@@ -67,16 +67,11 @@ function applyTheme(theme, mode) {
 function transitionTheme(nextTheme, nextMode) {
   const root = document.documentElement;
   const rect = themeToggle.getBoundingClientRect();
-  const x = rect.left + rect.width / 2;
-  const y = rect.top + rect.height / 2;
-  const radius = Math.ceil(Math.max(
-    Math.hypot(x, y), Math.hypot(window.innerWidth - x, y),
-    Math.hypot(x, window.innerHeight - y),
-    Math.hypot(window.innerWidth - x, window.innerHeight - y)
-  )) + 2;
-  root.style.setProperty("--theme-x", x + "px");
-  root.style.setProperty("--theme-y", y + "px");
-  root.style.setProperty("--theme-radius", radius + "px");
+  // The new theme starts as a rectangle exactly the size of the button and grows to cover the page.
+  root.style.setProperty("--theme-t", Math.max(0, rect.top) + "px");
+  root.style.setProperty("--theme-r", Math.max(0, window.innerWidth - rect.right) + "px");
+  root.style.setProperty("--theme-b", Math.max(0, window.innerHeight - rect.bottom) + "px");
+  root.style.setProperty("--theme-l", Math.max(0, rect.left) + "px");
   if (typeof document.startViewTransition === "function" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     try { document.startViewTransition(() => applyTheme(nextTheme, nextMode)); return; }
     catch (error) { console.warn("Theme reveal fallback:", error); }

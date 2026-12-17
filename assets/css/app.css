@@ -408,17 +408,17 @@ html, body, .topbar, .workspace, .panel, .dashboard, .project-card,
   transition: var(--theme-transition);
 }
 
-/* A1-style circular reveal, originating at the theme control. */
+/* The new theme grows from the theme button (a rounded rectangle of the same size) until it covers the page. */
 @supports (view-transition-name: root) {
   ::view-transition-old(root) { animation: none; z-index: 0; }
   ::view-transition-new(root) {
-    animation: dss-theme-circle .72s cubic-bezier(.2,.78,.18,1) both;
+    animation: dss-theme-grow .85s cubic-bezier(.65, 0, .25, 1) both;
     z-index: 1;
   }
 }
-@keyframes dss-theme-circle {
-  from { clip-path: circle(0px at var(--theme-x, 50vw) var(--theme-y, 50vh)); }
-  to { clip-path: circle(var(--theme-radius, 150vmax) at var(--theme-x, 50vw) var(--theme-y, 50vh)); }
+@keyframes dss-theme-grow {
+  from { clip-path: inset(var(--theme-t, 0px) var(--theme-r, 0px) var(--theme-b, 0px) var(--theme-l, 0px) round 11px); }
+  to { clip-path: inset(0px 0px 0px 0px round 0px); }
 }
 
 
