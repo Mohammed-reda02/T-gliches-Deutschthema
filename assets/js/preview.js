@@ -478,6 +478,16 @@ function buildSiteView(payload, blocks) {
   credit.className = "site-credit";
   credit.textContent = CREDIT_LINE;
   siteRoot.replaceChildren(...[header, toc.children.length ? toc : null, body, credit].filter(Boolean));
+  revealOnScroll(body);
+}
+
+// Cards fade and slide in as they scroll into view; without IntersectionObserver everything simply shows.
+function revealOnScroll(container) {
+  if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+    if (entry.isIntersecting) { entry.target.classList.add("is-visible"); observer.unobserve(entry.target); }
+  }), { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+  [...container.children].forEach((element) => { element.classList.add("reveal"); observer.observe(element); });
 }
 
 function setView(view) {
@@ -535,7 +545,13 @@ try {
     if (!Array.isArray(payload.blocks) || !payload.blocks.length) {
       showLoadError("المحتوى لسه متقسمش. ارجع للمحرر وابدأ تنظيم المحتوى الأول.");
     } else {
-      paginate(payload);
+      // A short pause lets the loading skeleton show while the sheets are built.
+      setTimeout(() => {
+        try { paginate(payload); } catch (error) {
+          console.error("Preview initialization failed:", error);
+          showLoadError("حصلت مشكلة أثناء تجهيز المعاينة. ارجع للمحرر وحاول مرة تانية.");
+        }
+      }, 650);
     }
   }
 } catch (error) {

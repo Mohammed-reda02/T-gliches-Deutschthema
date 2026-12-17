@@ -1076,3 +1076,12 @@ async function initializeApp() {
 }
 
 initializeApp();
+
+// Loading splash: stays for a moment after the page is ready, then fades out.
+(() => {
+  const splash = document.querySelector("#splash");
+  if (!splash) return;
+  const started = performance.now();
+  const hide = () => setTimeout(() => { splash.classList.add("is-done"); setTimeout(() => splash.remove(), 600); }, Math.max(0, 900 - (performance.now() - started)));
+  if (document.readyState === "complete") hide(); else window.addEventListener("load", hide);
+})();

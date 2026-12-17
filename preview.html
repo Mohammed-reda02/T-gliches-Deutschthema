@@ -51,8 +51,18 @@
       </div>
       </div>
     </section>
-    <article id="siteRoot" class="site-article" aria-live="polite"></article>
-    <div id="pagesRoot" class="pages-root" aria-live="polite"></div>
+    <article id="siteRoot" class="site-article" aria-live="polite">
+      <div class="load-skeleton" aria-hidden="true">
+        <span class="sk sk-title"></span><span class="sk sk-meta"></span>
+        <div class="sk-pills"><span class="sk sk-pill" data-tone="1"></span><span class="sk sk-pill" data-tone="2"></span><span class="sk sk-pill" data-tone="3"></span><span class="sk sk-pill" data-tone="4"></span><span class="sk sk-pill" data-tone="6"></span></div>
+        <div class="sk-card" data-tone="1"><span class="sk sk-line"></span><span class="sk sk-line"></span><span class="sk sk-line sk-short"></span></div>
+        <div class="sk-card" data-tone="2"><span class="sk sk-line"></span><span class="sk sk-line sk-short"></span></div>
+        <div class="sk-card" data-tone="3"><span class="sk sk-line"></span><span class="sk sk-line"></span><span class="sk sk-line sk-short"></span></div>
+      </div>
+    </article>
+    <div id="pagesRoot" class="pages-root" aria-live="polite">
+      <div class="load-skeleton sk-sheet" aria-hidden="true"><div class="sk-card" data-tone="1"><span class="sk sk-line"></span><span class="sk sk-line sk-short"></span></div><div class="sk-card" data-tone="2"><span class="sk sk-line"></span><span class="sk sk-line"></span></div><div class="sk-card" data-tone="3"><span class="sk sk-line"></span><span class="sk sk-line sk-short"></span></div><div class="sk-card" data-tone="4"><span class="sk sk-line"></span><span class="sk sk-line"></span></div></div>
+    </div>
     <div id="measureStage" class="measure-stage" aria-hidden="true"></div>
   </main>
 
