@@ -1,4 +1,4 @@
-const CACHE_NAME = "deutsch-study-studio-shell-v46";
+const CACHE_NAME = "deutsch-study-studio-shell-v47";
 const APP_SHELL = [
   "./",
   "./index.html",
