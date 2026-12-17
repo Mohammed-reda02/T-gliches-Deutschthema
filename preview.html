@@ -45,6 +45,11 @@
           <button class="view-button is-active" id="siteViewBtn" type="button" aria-pressed="true" aria-label="Website-Ansicht" title="Website-Ansicht"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg></button>
           <button class="view-button" id="pagesViewBtn" type="button" aria-pressed="false" aria-label="Seitenansicht" title="Seitenansicht"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4"/></svg></button>
         </div>
+      <div class="zoom-controls" role="group" aria-label="Zoom">
+        <button class="button button-outline button-icon" id="zoomOut" type="button" aria-label="Verkleinern" title="Verkleinern"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M8 11h6M16 16l4.5 4.5"/></svg></button>
+        <button class="button button-outline zoom-value" id="zoomReset" type="button" aria-label="Zoom zurücksetzen" title="Zoom zurücksetzen">100%</button>
+        <button class="button button-outline button-icon" id="zoomIn" type="button" aria-label="Vergrößern" title="Vergrößern"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M8 11h6M11 8v6M16 16l4.5 4.5"/></svg></button>
+      </div>
       <div class="pagination-controls" aria-label="التنقل بين صفحات المعاينة">
         <button class="button button-outline button-icon" id="previousPage" type="button" aria-label="Vorherige Seite" title="Vorherige Seite" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         <span id="pageCounter" aria-live="polite">1 / 1</span>

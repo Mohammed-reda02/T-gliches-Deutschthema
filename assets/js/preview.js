@@ -14,6 +14,30 @@ const backButton = document.querySelector("#backToEditor");
 let pages = [];
 let activePage = 0;
 
+// Zoom for the A4 sheets view (buttons; the % button goes back to "fit the width").
+const zoomOutButton = document.querySelector("#zoomOut");
+const zoomInButton = document.querySelector("#zoomIn");
+const zoomResetButton = document.querySelector("#zoomReset");
+const SHEET_WIDTH_PX = (210 / 25.4) * 96;
+let pageZoom = 1;
+function fitZoom() { return Math.min(1, Math.floor((pagesRoot.parentElement.clientWidth / SHEET_WIDTH_PX) * 100) / 100); }
+function setPageZoom(value) {
+  pageZoom = Math.min(2, Math.max(0.3, Math.round(value * 100) / 100));
+  pagesRoot.style.setProperty("--page-zoom", pageZoom);
+  zoomResetButton.textContent = Math.round(pageZoom * 100) + "%";
+}
+zoomOutButton.addEventListener("click", () => setPageZoom(pageZoom - 0.1));
+zoomInButton.addEventListener("click", () => setPageZoom(pageZoom + 0.1));
+zoomResetButton.addEventListener("click", () => setPageZoom(fitZoom()));
+setPageZoom(fitZoom());
+
+// Refit tables when the width changes, when the website view is shown again, and once the web fonts have arrived.
+let refitTimer = null;
+const refit = () => { clearTimeout(refitTimer); refitTimer = setTimeout(() => fitTables(siteRoot), 120); };
+window.addEventListener("resize", refit);
+document.fonts?.ready.then(refit);
+
+
 const blockLabels = {
   heading: "عنوان قسم",
   paragraph: "نص",
@@ -364,6 +388,24 @@ function createQuadPage(title, details, number) {
   return page;
 }
 
+// Vocabulary lists and tables: no cell wraps; the font shrinks (per list/table) until the widest row fits the width.
+// Below MIN_FIT the text is allowed to wrap again so it never becomes unreadable.
+const MIN_FIT = 0.55;
+function fitTables(root) {
+  root.querySelectorAll(".paper-vocabulary-list, .paper-table").forEach((el) => {
+    const isTable = el.tagName === "TABLE";
+    const available = isTable ? el.parentElement.clientWidth : el.clientWidth;
+    if (!available) return;
+    el.style.fontSize = "";
+    el.classList.remove("is-wrapping");
+    const needed = isTable ? el.offsetWidth : el.scrollWidth;
+    if (needed <= available + 1) return;
+    const scale = available / needed;
+    if (scale < MIN_FIT) { el.style.fontSize = (MIN_FIT * 100) + "%"; el.classList.add("is-wrapping"); }
+    else el.style.fontSize = (Math.floor(scale * 1000) / 10) + "%";
+  });
+}
+
 // A block that does not fit the space left in a quadrant is cut at a line break, so its first piece can still use that space.
 // A sentence-analysis card holds one part by now; its text (words, examples...) is cut the same way.
 function blockLines(block) {
@@ -396,6 +438,7 @@ function fillCell(cell, queue) {
     }
     const elements = group.map(createBlockElement);
     elements.forEach((element) => cell.append(element));
+    fitTables(cell);
     if (fits()) { queue.splice(0, group.length); continue; }
     elements.forEach((element) => element.remove());
     const tall = group.findIndex((item) => splitAnalysisParts(item).length > 1);
@@ -408,6 +451,7 @@ function fillCell(cell, queue) {
       const pieces = cutBlock(group[last], count);
       const attempt = group.slice(0, last).map(createBlockElement).concat(createBlockElement(pieces[0]));
       attempt.forEach((element) => cell.append(element));
+      fitTables(cell);
       if (fits()) { queue.splice(last, 1, ...pieces); placed = true; } else attempt.forEach((element) => element.remove());
     }
     if (placed) { queue.splice(0, last + 1); continue; }
@@ -478,6 +522,7 @@ function buildSiteView(payload, blocks) {
   credit.className = "site-credit";
   credit.textContent = CREDIT_LINE;
   siteRoot.replaceChildren(...[header, toc.children.length ? toc : null, body, credit].filter(Boolean));
+  fitTables(body);
   revealOnScroll(body);
 }
 
@@ -498,6 +543,7 @@ function setView(view) {
   pagesViewButton.setAttribute("aria-pressed", String(view === "pages"));
   try { localStorage.setItem("dss-preview-view", view); } catch {}
   window.scrollTo({ top: 0 });
+  if (view === "site") refit();
 }
 siteViewButton.addEventListener("click", () => setView("site"));
 pagesViewButton.addEventListener("click", () => setView("pages"));
@@ -535,6 +581,7 @@ backButton.addEventListener("click", () => {
   if (window.opener && !window.opener.closed) window.close();
   else window.location.href = "./";
 });
+
 
 try {
   const rawPayload = sessionStorage.getItem("dss-preview-payload");

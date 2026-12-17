@@ -220,3 +220,19 @@
 @keyframes viewIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .sk, .sk-card, .reveal, .site-toc a, .paper.is-current, .reveal.is-visible .paper-sentence-segment { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } }
 @media print { .reveal { opacity: 1 !important; transform: none !important; } .paper.is-current { animation: none !important; } }
+
+/* ===== Tables and vocabulary: one line per cell, font shrinks to the width ===== */
+.paper-vocabulary-list { grid-template-columns: max-content 1fr; }
+.paper-vocabulary-row { grid-template-columns: subgrid; grid-column: 1 / -1; white-space: nowrap; }
+.paper-vocabulary-term, .paper-vocabulary-meaning { white-space: nowrap; }
+.paper-table { width: auto; min-width: 100%; }
+.paper-table th, .paper-table td { white-space: nowrap; overflow-wrap: normal; }
+.paper-vocabulary-list.is-wrapping .paper-vocabulary-row, .paper-vocabulary-list.is-wrapping .paper-vocabulary-term, .paper-vocabulary-list.is-wrapping .paper-vocabulary-meaning, .paper-table.is-wrapping th, .paper-table.is-wrapping td { white-space: normal; }
+@media (max-width: 760px) { .paper-vocabulary-row { grid-template-columns: subgrid; gap: 3mm; } }
+/* Zoom for the sheets view */
+.zoom-controls { display: none; align-items: center; gap: 6px; }
+.preview-workspace[data-view="pages"] .zoom-controls { display: flex; }
+.zoom-value { min-width: 58px; padding: 0 8px; font-variant-numeric: tabular-nums; }
+.pages-root { zoom: var(--page-zoom, 1); }
+@media print { .pages-root { zoom: 1 !important; } .zoom-controls { display: none !important; } }
+#pageCounter { direction: ltr; unicode-bidi: isolate; }
