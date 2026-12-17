@@ -48,6 +48,21 @@ const categoryLabels = {
   general: "عام"
 };
 
+// Colour tones (1-8, defined in preview.css): one per section; every "Satz N" card gets its own tone.
+const SECTION_TONE = { reading: 1, "sentence-analysis": 2, translation: 3, grammar: 4, adjectives: 4, vocabulary: 6, dialogue: 6, exercises: 7, phrases: 8, speaking: 5, examples: 3, progress: 8 };
+const SATZ_TONES = [1, 2, 3, 4, 5, 6, 7, 8];
+
+function annotateTones(blocks) {
+  let satzTone = null;
+  return blocks.map((block) => {
+    const number = block.category === "sentence-analysis" && block.type === "heading" ? /^\W*Satz\s+(\d+)/i.exec(block.sourceText || "") : null;
+    if (number) satzTone = SATZ_TONES[(Number(number[1]) - 1) % SATZ_TONES.length];
+    else if (block.category !== "sentence-analysis") satzTone = null;
+    const tone = satzTone && block.category === "sentence-analysis" ? satzTone : SECTION_TONE[block.category];
+    return tone ? { ...block, tone } : block;
+  });
+}
+
 const CREDIT_LINE = "Konzeption und Gestaltung: Dr. Mohammed Reda";
 
 function createPage(title, details, number) {
@@ -206,10 +221,12 @@ function createBlockElement(block) {
     appendMarkdown(heading, block.sourceText);
     heading.dir = getContentDirection(block.sourceText);
     isolateLatinRuns(heading);
+    if (block.tone) heading.dataset.tone = block.tone;
     return heading;
   }
   const section = document.createElement("section");
   section.className = "paper-block paper-block-" + (block.type || "paragraph");
+  if (block.tone) section.dataset.tone = block.tone;
   const meta = document.createElement("div");
   meta.className = "paper-block-meta";
   const type = document.createElement("span");
@@ -408,7 +425,7 @@ function paginate(payload) {
   pages = [];
   activePage = 0;
 
-  const blocks = (payload.blocks || []).filter((block) => block.type !== "separator").map(dropEmptyParts).filter(Boolean).filter(hasVisibleContent);
+  const blocks = annotateTones((payload.blocks || []).filter((block) => block.type !== "separator").map(dropEmptyParts).filter(Boolean).filter(hasVisibleContent));
   const flow = blocks.flatMap(splitLongBlock);
   // The lesson header line before the first section is already in the sheet header.
   const firstSection = flow.findIndex((block) => block.category !== "general");
@@ -440,11 +457,27 @@ function buildSiteView(payload, blocks) {
   const header = createPage(payload.title, payload.details, 1).querySelector(".paper-header");
   const body = document.createElement("div");
   body.className = "site-body";
-  blocks.filter((block) => String(block.sourceText || "").trim() || (block.parts && block.parts.length) || block.tableRows).forEach((block) => body.append(createBlockElement(block)));
+  const toc = document.createElement("nav");
+  toc.className = "site-toc";
+  toc.setAttribute("aria-label", "أقسام الدرس");
+  blocks.filter((block) => String(block.sourceText || "").trim() || (block.parts && block.parts.length) || block.tableRows).forEach((block) => {
+    const element = createBlockElement(block);
+    // Numbered section headings ("1. ...") become coloured jump links at the top.
+    const label = String(block.sourceText || "").replace(/[#*_]/g, "").replace(/^\s*\d+[.)]\s*/, "").split(/\s*[(–—:]/)[0].trim();
+    if (block.type === "heading" && block.tone && /^\s*(?:#{1,3}\s+)?\**\d+[.)]/.test(block.sourceText || "") && label) {
+      element.id = "section-" + toc.children.length;
+      const link = document.createElement("a");
+      link.href = "#" + element.id;
+      link.dataset.tone = block.tone;
+      link.textContent = label;
+      toc.append(link);
+    }
+    body.append(element);
+  });
   const credit = document.createElement("footer");
   credit.className = "site-credit";
   credit.textContent = CREDIT_LINE;
-  siteRoot.replaceChildren(header, body, credit);
+  siteRoot.replaceChildren(...[header, toc.children.length ? toc : null, body, credit].filter(Boolean));
 }
 
 function setView(view) {
