@@ -71,8 +71,8 @@
   .preview-workspace { width: min(100% - 24px, 1120px); margin-top: 20px; }
   .preview-toolbar { align-items: stretch; flex-direction: column; }
   .pagination-controls { justify-content: space-between; }
-  .paper { width: min(100%, 210mm); height: auto; min-height: 297mm; padding: 22px 18px 18px; }
-  .paper-body { height: auto; min-height: 220mm; overflow: visible; }
+  .paper:not(.paper-sheet) { width: min(100%, 210mm); height: auto; min-height: 297mm; padding: 22px 18px 18px; }
+  .paper:not(.paper-sheet) .paper-body { height: auto; min-height: 220mm; overflow: visible; }
   .measure-stage { width: 297mm; }
   .measure-stage .paper { width: 297mm; height: 210mm; min-height: 0; }
   .measure-stage .paper-body { height: 0; min-height: 0; overflow: hidden; }
