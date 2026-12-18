@@ -18,7 +18,7 @@ let activePage = 0;
 const zoomOutButton = document.querySelector("#zoomOut");
 const zoomInButton = document.querySelector("#zoomIn");
 const zoomResetButton = document.querySelector("#zoomReset");
-const SHEET_WIDTH_PX = (210 / 25.4) * 96;
+const SHEET_WIDTH_PX = (297 / 25.4) * 96;
 let pageZoom = 1;
 function fitZoom() { return Math.min(1, Math.floor((pagesRoot.parentElement.clientWidth / SHEET_WIDTH_PX) * 100) / 100); }
 function setPageZoom(value) {
@@ -371,7 +371,7 @@ function dropEmptyParts(block) {
   return parts.length ? { ...block, parts } : null;
 }
 
-// Portrait A4 sheets with two imaginary full-height columns (left first, then right); there are no boxes, the lesson just flows on.
+// Landscape A4 sheets with three imaginary full-height columns (left to right); there are no boxes, the lesson just flows on.
 // The lesson flows through them in its own order (text, translation, sentence analysis, vocabulary, grammar, quiz, answers...):
 // a section may spill into the next column, so no space is wasted.
 function createQuadPage(title, details, number) {
@@ -379,7 +379,7 @@ function createQuadPage(title, details, number) {
   page.classList.add("paper-sheet");
   const grid = document.createElement("div");
   grid.className = "paper-grid";
-  for (let i = 0; i < 2; i += 1) {
+  for (let i = 0; i < 3; i += 1) {
     const cell = document.createElement("div");
     cell.className = "paper-cell";
     grid.append(cell);
