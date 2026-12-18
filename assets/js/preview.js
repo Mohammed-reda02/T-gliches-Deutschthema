@@ -331,24 +331,6 @@ function splitAnalysisParts(block) {
   return block.parts.map((part, index) => ({ ...block, parts: [part], continued: index > 0 }));
 }
 
-function splitLongBlock(block) {
-  const text = block.sourceText || "";
-  if (text.length <= 1700 || !["paragraph", "grammar-rule", "dialogue", "example"].includes(block.type)) return [block];
-  const pieces = [];
-  let start = 0;
-  while (start < text.length) {
-    let end = Math.min(start + 1450, text.length);
-    if (end < text.length) {
-      const boundary = text.lastIndexOf(" ", end);
-      const lineBoundary = text.lastIndexOf("\n", end);
-      end = Math.max(boundary, lineBoundary) > start + 700 ? Math.max(boundary, lineBoundary) + 1 : end;
-    }
-    pieces.push({ ...block, sourceText: text.slice(start, end), tableRows: null });
-    start = end;
-  }
-  return pieces;
-}
-
 function updatePageControls() {
   const total = Math.max(pages.length, 1);
   pageCounter.textContent = (activePage + 1) + " / " + total;
@@ -371,19 +353,16 @@ function dropEmptyParts(block) {
   return parts.length ? { ...block, parts } : null;
 }
 
-// Landscape A4 sheets with three imaginary full-height columns (left to right); there are no boxes, the lesson just flows on.
-// The lesson flows through them in its own order (text, translation, sentence analysis, vocabulary, grammar, quiz, answers...):
-// a section may spill into the next column, so no space is wasted.
+// Landscape A4 sheets. The whole lesson is laid out once as continuous CSS columns (three per sheet, taller than wide, filled in
+// order), so text just flows from one column to the next with no boxes and no gaps. Each sheet is a window onto that flow.
 function createQuadPage(title, details, number) {
   const page = createPage(title, details, number);
   page.classList.add("paper-sheet");
   const grid = document.createElement("div");
   grid.className = "paper-grid";
-  for (let i = 0; i < 3; i += 1) {
-    const cell = document.createElement("div");
-    cell.className = "paper-cell";
-    grid.append(cell);
-  }
+  const windowEl = document.createElement("div");
+  windowEl.className = "flow-window";
+  grid.append(windowEl);
   page.querySelector(".paper-body").replaceWith(grid);
   return page;
 }
@@ -398,71 +377,18 @@ function fitTables(root) {
     if (!available) return;
     el.style.fontSize = "";
     el.classList.remove("is-wrapping");
-    const needed = isTable ? el.offsetWidth : el.scrollWidth;
-    if (needed <= available + 1) return;
-    const scale = available / needed;
-    if (scale < MIN_FIT) { el.style.fontSize = (MIN_FIT * 100) + "%"; el.classList.add("is-wrapping"); }
-    else el.style.fontSize = (Math.floor(scale * 1000) / 10) + "%";
+    const needed = () => (isTable ? el.offsetWidth : el.scrollWidth);
+    // Fixed parts (borders, gaps) do not scale with the font, so measure again after each step.
+    let scale = 1;
+    for (let step = 0; step < 4 && needed() > available + 1; step += 1) {
+      scale = Math.floor(scale * (available / needed()) * 1000) / 1000;
+      if (scale < MIN_FIT) { scale = MIN_FIT; el.classList.add("is-wrapping"); el.style.fontSize = (scale * 100) + "%"; break; }
+      el.style.fontSize = (scale * 100) + "%";
+    }
   });
 }
 
-// A block that does not fit the space left in a quadrant is cut at a line break, so its first piece can still use that space.
-// A sentence-analysis card holds one part by now; its text (words, examples...) is cut the same way.
-function blockLines(block) {
-  if (block.type === "sentence-analysis") {
-    const part = block.parts && block.parts.length === 1 ? block.parts[0] : null;
-    return !part || part.type === "sentence" ? [] : String(part.contentText ?? "").split("\n").filter((line) => line.trim());
-  }
-  return String(block.sourceText || "").split("\n");
-}
-
-function cutBlock(block, count) {
-  const lines = blockLines(block);
-  const [first, second] = [lines.slice(0, count).join("\n"), lines.slice(count).join("\n")];
-  if (block.type === "sentence-analysis") {
-    const part = block.parts[0];
-    return [{ ...block, parts: [{ ...part, contentText: first }] }, { ...block, continued: true, parts: [{ ...part, contentText: second }] }];
-  }
-  return [{ ...block, sourceText: first, tableRows: null }, { ...block, sourceText: second, tableRows: null }];
-}
-
-// Fills one quadrant from the front of its queue until the next block no longer fits.
-function fillCell(cell, queue) {
-  const fits = () => cell.scrollHeight <= cell.clientHeight + 2;
-  while (queue.length) {
-    const group = [queue[0]];
-    // Keep headings attached to the first content block that follows them.
-    if (queue[0].type === "heading") {
-      while (queue[group.length] && queue[group.length].type === "heading") group.push(queue[group.length]);
-      if (queue[group.length]) group.push(queue[group.length]);
-    }
-    const elements = group.map(createBlockElement);
-    elements.forEach((element) => cell.append(element));
-    fitTables(cell);
-    if (fits()) { queue.splice(0, group.length); continue; }
-    elements.forEach((element) => element.remove());
-    const tall = group.findIndex((item) => splitAnalysisParts(item).length > 1);
-    if (tall !== -1) { queue.splice(tall, 1, ...splitAnalysisParts(queue[tall])); continue; }
-    // Use the space left: the longest first piece of the content block that fits.
-    const last = group.length - 1;
-    const total = blockLines(group[last]).length;
-    let placed = false;
-    for (let count = total - 1; count >= 1 && !placed; count -= 1) {
-      const pieces = cutBlock(group[last], count);
-      const attempt = group.slice(0, last).map(createBlockElement).concat(createBlockElement(pieces[0]));
-      attempt.forEach((element) => cell.append(element));
-      fitTables(cell);
-      if (fits()) { queue.splice(last, 1, ...pieces); placed = true; } else attempt.forEach((element) => element.remove());
-    }
-    if (placed) { queue.splice(0, last + 1); continue; }
-    if (cell.children.length) return;
-    // Alone in an empty quadrant and still too tall: halve it, or (last resort) place it as is.
-    if (total > 1) { queue.splice(last, 1, ...cutBlock(group[last], Math.ceil(total / 2))); continue; }
-    elements.forEach((element) => cell.append(element));
-    queue.splice(0, group.length);
-  }
-}
-
+const SHEET_COLUMNS = 3;
 function paginate(payload) {
   pagesRoot.replaceChildren();
   measureStage.replaceChildren();
@@ -470,19 +396,48 @@ function paginate(payload) {
   activePage = 0;
 
   const blocks = annotateTones((payload.blocks || []).filter((block) => block.type !== "separator").map(dropEmptyParts).filter(Boolean).filter(hasVisibleContent));
-  const flow = blocks.flatMap(splitLongBlock);
+  const flowBlocks = blocks.flatMap(splitAnalysisParts);
   // The lesson header line before the first section is already in the sheet header.
-  const firstSection = flow.findIndex((block) => block.category !== "general");
-  if (firstSection > 0) flow.splice(0, firstSection);
-  while (flow.length) {
-    const page = createQuadPage(payload.title, payload.details, pages.length + 1);
-    measureStage.append(page);
-    pages.push(page);
-    page.querySelectorAll(".paper-cell").forEach((cell) => fillCell(cell, flow));
-  }
-  if (!pages.length) {
-    const page = createQuadPage(payload.title, payload.details, 1);
-    measureStage.append(page);
+  const firstSection = flowBlocks.findIndex((block) => block.category !== "general");
+  if (firstSection > 0) flowBlocks.splice(0, firstSection);
+
+  // One probe sheet gives the real size of the window; the flow is laid out inside it as columns.
+  const probe = createQuadPage(payload.title, payload.details, 1);
+  measureStage.append(probe);
+  const windowEl = probe.querySelector(".flow-window");
+  const width = windowEl.clientWidth;
+  const height = windowEl.clientHeight;
+  const flow = document.createElement("div");
+  flow.className = "flow";
+  flowBlocks.forEach((block) => flow.append(createBlockElement(block)));
+  windowEl.append(flow);
+  const zoom = Number.parseFloat(getComputedStyle(flow).zoom) || 1;
+  flow.style.width = (width / zoom) + "px";
+  flow.style.height = (height / zoom) + "px";
+  fitTables(flow);
+  const gap = (8 / 25.4) * 96 * zoom;
+  const step = width + gap;
+  const flowLeft = flow.getBoundingClientRect().left;
+  let right = 0;
+  flow.querySelectorAll(":scope > *").forEach((element) => {
+    for (const rect of element.getClientRects()) right = Math.max(right, rect.right - flowLeft);
+  });
+  const count = Math.max(1, Math.floor(Math.max(0, right - 1) / step) + 1);
+
+  for (let index = 0; index < count; index += 1) {
+    const page = index === 0 ? probe : createQuadPage(payload.title, payload.details, index + 1);
+    const holder = page.querySelector(".flow-window");
+    if (index > 0) {
+      measureStage.append(page);
+      const copy = flow.cloneNode(true);
+      holder.append(copy);
+    }
+    const target = index === 0 ? flow : holder.querySelector(".flow");
+    const shift = document.createElement("div");
+    shift.className = "flow-shift";
+    shift.style.transform = "translateX(" + (-index * step) + "px)";
+    holder.append(shift);
+    shift.append(target);
     pages.push(page);
   }
 
