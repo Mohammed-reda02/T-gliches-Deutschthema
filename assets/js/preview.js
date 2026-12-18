@@ -388,7 +388,7 @@ function fitTables(root) {
   });
 }
 
-const SHEET_COLUMNS = 3;
+const START_ZOOM = 0.62, MIN_ZOOM = 0.3, ZOOM_STEP = 0.02, TARGET_SHEETS = 2;
 function paginate(payload) {
   pagesRoot.replaceChildren();
   measureStage.replaceChildren();
@@ -411,18 +411,29 @@ function paginate(payload) {
   flow.className = "flow";
   flowBlocks.forEach((block) => flow.append(createBlockElement(block)));
   windowEl.append(flow);
-  const zoom = Number.parseFloat(getComputedStyle(flow).zoom) || 1;
-  flow.style.width = (width / zoom) + "px";
-  flow.style.height = (height / zoom) + "px";
-  fitTables(flow);
-  const gap = (8 / 25.4) * 96 * zoom;
-  const step = width + gap;
-  const flowLeft = flow.getBoundingClientRect().left;
-  let right = 0;
-  flow.querySelectorAll(":scope > *").forEach((element) => {
-    for (const rect of element.getClientRects()) right = Math.max(right, rect.right - flowLeft);
-  });
-  const count = Math.max(1, Math.floor(Math.max(0, right - 1) / step) + 1);
+  // The whole lesson should fit TARGET_SHEETS sheets: start at the normal size and shrink the text step by step until it does
+  // (never below MIN_ZOOM, then it simply takes more sheets).
+  const layout = (zoom) => {
+    flow.style.zoom = zoom;
+    flow.style.width = (width / zoom) + "px";
+    flow.style.height = (height / zoom) + "px";
+    fitTables(flow);
+    const gap = (5 / 25.4) * 96 * zoom;
+    const flowLeft = flow.getBoundingClientRect().left;
+    let right = 0;
+    flow.querySelectorAll(":scope > *").forEach((element) => {
+      for (const rect of element.getClientRects()) right = Math.max(right, rect.right - flowLeft);
+    });
+    const step = width + gap;
+    return { step, count: Math.max(1, Math.floor(Math.max(0, right - 1) / step) + 1) };
+  };
+  let zoom = START_ZOOM;
+  let result = layout(zoom);
+  while (result.count > TARGET_SHEETS && zoom - ZOOM_STEP >= MIN_ZOOM) {
+    zoom = Math.round((zoom - ZOOM_STEP) * 100) / 100;
+    result = layout(zoom);
+  }
+  const { step, count } = result;
 
   for (let index = 0; index < count; index += 1) {
     const page = index === 0 ? probe : createQuadPage(payload.title, payload.details, index + 1);
